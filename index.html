@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自作キャラクターミリしら企画</title>
+<style>
+body{font-family:sans-serif;max-width:720px;margin:auto;padding:16px;line-height:1.6}
+.img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center;background:#ccc}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.a{border-bottom:1px solid #ddd;padding:8px 0}
+.rv{background:#000;color:#000;padding:12px;min-height:3em;user-select:none;-webkit-user-select:none}
+.rv.on{background:#eee}
+#bt{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:12px 16px;margin:8px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ★ここにApps ScriptのウェブアプリURLを貼る
+const API = 'https://script.google.com/macros/s/AKfycbzUM2d4YGgXzvwWoeDLUrY8pa3phXklfjrDraI7wOE2yIeWaquDQOTn8e_KyGZhNIUudA/exec';
+
+const app = document.getElementById('app');
+let pw = localStorage.getItem('pw') || '';
+let timer;
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';').replace(/\n/g, '<br>');
+const pic = u => u ? `<img class="img" loading="lazy" src="${esc(u)}" alt="">` : '<div class="img"></div>';
+
+async function api(action, n, k) {
+  const r = await fetch(API + '?action=' + action + '&n=' + encodeURIComponent(n || '') + '&k=' + encodeURIComponent(k || '') + '&pw=' + encodeURIComponent(pw));
+  const j = await r.json();
+  if (j && j.error === 'pw') {
+    localStorage.removeItem('pw'); pw = '';
+    login('パスワードが違います');
+    throw new Error('pw');
+  }
+  return j;
+}
+
+function login(msg) {
+  clearInterval(timer);
+  app.innerHTML = `<h1>自作キャラクターミリしら企画</h1><p>${esc(msg || 'パスワードを入力してください')}</p>
+  <input id="pi" type="password"> <button id="pb">入る</button>`;
+  document.getElementById('pb').onclick = () => {
+    pw = document.getElementById('pi').value;
+    localStorage.setItem('pw', pw);
+    route();
+  };
+}
+
+async function top() {
+  const cs = await api('creators');
+  app.innerHTML = '<h1>自作キャラクターミリしら企画</h1><p>回答フォームでは、下の「出題者番号」を選んで回答してください。</p>' +
+    (cs.length ? cs.map(c => `<h2>出題者${c.n}：${esc(c.nick)}</h2><div class="grid">${c.chars.map(x =>
+      `<a href="#/c/${c.n}-${x.k}">${pic(x.img)}<small>${x.k}人目</small></a>`).join('')}</div>`).join('') : '<p>まだ出題者がいません</p>');
+}
+
+async function page(n, k) {
+  const cs = await api('creators');
+  const c = cs.find(x => String(x.n) === n) || {};
+  const ch = (c.chars || []).find(x => String(x.k) === k) || {};
+  app.innerHTML = `<a href="#/">← 一覧へ戻る</a><h2>出題者${esc(n)}：${esc(c.nick)}　${esc(k)}人目</h2>
+  <div style="max-width:240px">${pic(ch.img)}</div>
+  <h3>解説（正解）</h3>
+  <div id="rv" class="rv"></div>
+  <button id="bt">解答を表示（長押し）</button>
+  <h3>みんなの回答</h3><div id="ans">読み込み中…</div>`;
+
+  const rv = document.getElementById('rv'), bt = document.getElementById('bt'), ans = document.getElementById('ans');
+  let rev = null, held = false;
+  const draw = () => {
+    rv.className = held && rev ? 'rv on' : 'rv';
+    rv.innerHTML = held && rev
+      ? `名前：${esc(rev.name)}<br>台詞／1行説明：${esc(rev.line)}<br>キャラ説明：${esc(rev.desc)}`
+      : '';
+  };
+  draw();
+  bt.onpointerdown = async () => { held = true; draw(); if (!rev) { rev = await api('reveal', n, k); draw(); } };
+  bt.onpointerup = bt.onpointerleave = bt.onpointercancel = () => { held = false; draw(); };
+  bt.oncontextmenu = e => e.preventDefault();
+
+  async function load() {
+    const a = await api('answers', n, k);
+    ans.innerHTML = a.length ? a.map(x => `<div class="a"><b>${esc(x.nick)}</b> <small>${new Date(x.t).toLocaleString('ja-JP')}</small><br>` +
+      [['名前', x.name], ['台詞／1行説明', x.line], ['説明', x.desc]].filter(p => p[1]).map(p => p[0] + '：' + esc(p[1])).join('<br>') + '</div>').join('') : 'まだ回答がありません';
+  }
+  load();
+  timer = setInterval(load, 30000); // 30秒ごとに自動更新
+}
+
+async function route() {
+  clearInterval(timer);
+  if (!pw) return login();
+  try {
+    const m = location.hash.match(/^#\/c\/(\d+)-(\d+)$/);
+    await (m ? page(m[1], m[2]) : top());
+  } catch (e) {
+    if (e.message !== 'pw') app.innerHTML = '<p>読み込みに失敗しました。時間をおいて再読み込みしてください。</p>';
+  }
+}
+
+window.onhashchange = route;
+route();
+</script>
+</body>
+</html>
