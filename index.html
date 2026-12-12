@@ -49,7 +49,7 @@ function login(msg) {
   };
 }
 
-async function top() {
+async function showTop() {
   const cs = await api('creators');
   app.innerHTML = '<h1>自作キャラクターミリしら企画</h1><p>回答フォームでは、下の「出題者番号」を選んで回答してください。</p>' +
     (cs.length ? cs.map(c => `<h2>出題者${c.n}：${esc(c.nick)}</h2><div class="grid">${c.chars.map(x =>
@@ -94,7 +94,7 @@ async function route() {
   if (!pw) return login();
   try {
     const m = location.hash.match(/^#\/c\/(\d+)-(\d+)$/);
-    await (m ? page(m[1], m[2]) : top());
+    await (m ? page(m[1], m[2]) : showTop());
   } catch (e) {
     if (e.message !== 'pw') app.innerHTML = '<p>読み込みに失敗しました。時間をおいて再読み込みしてください。</p>';
   }
