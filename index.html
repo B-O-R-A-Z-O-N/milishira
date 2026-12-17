@@ -51,7 +51,7 @@ function login(msg) {
 
 async function showTop() {
   const cs = await api('creators');
-  app.innerHTML = '<h1>自作キャラクターミリしら企画</h1><p>回答フォームでは、下の「出題者番号」を選んで回答してください。</p>' +
+  app.innerHTML = '<h1>自作キャラクターミリしら企画</h1><p>現在参加キャラクターのみを表示しています！ミリしらの投稿は開始していません</p>' +
     (cs.length ? cs.map(c => `<h2>出題者${c.n}：${esc(c.nick)}</h2><div class="grid">${c.chars.map(x =>
       `<a href="#/c/${c.n}-${x.k}">${pic(x.img)}<small>${x.k}人目</small></a>`).join('')}</div>`).join('') : '<p>まだ出題者がいません</p>');
 }
