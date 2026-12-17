@@ -62,7 +62,8 @@ async function page(n, k) {
   const ch = (c.chars || []).find(x => String(x.k) === k) || {};
   app.innerHTML = `<a href="#/">← 一覧へ戻る</a><h2>出題者${esc(n)}：${esc(c.nick)}　${esc(k)}人目</h2>
   <div style="max-width:240px">${pic(ch.img)}</div>
-  <button id="bt">このキャラクターの解説を表示（長押し）</button>
+  <h3>解説（正解）</h3>
+  <button id="bt">解答を表示（長押し）</button>
   <div id="rv" class="rv"></div>
   <h3>みんなの回答</h3><div id="ans">読み込み中…</div>`;
 
