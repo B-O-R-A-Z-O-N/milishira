@@ -10,7 +10,7 @@
 --c:repeating-conic-gradient(#ff1a8b 0 25%,#fff 0 50%) 0 0/.8rem .8rem}
 html{font-size:clamp(6px,calc(100vw/144),16px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--p);color:var(--k);font-family:var(--jp);font-size:1.3rem;line-height:1.6}
+body{margin:0;background:var(--p);color:var(--k);font-family:var(--jp);font-size:1.3rem;font-weight:700;line-height:1.6}
 img{display:block}a{color:inherit}
 #bar{position:fixed;top:0;left:0;right:0;height:4.3rem;background:#fff;border-bottom:.2rem solid var(--k);z-index:60;display:flex;align-items:center;gap:2.2rem;padding-left:3.9rem;font:700 2.2rem var(--en)}
 #bar img{width:2rem}
@@ -25,7 +25,7 @@ img{display:block}a{color:inherit}
 .sq img{width:1.6rem}
 #maze{width:2.6rem;margin:0 1rem}
 #url{flex:1;max-width:49rem;height:2.6rem;border:.2rem solid var(--k);box-shadow:.2rem .2rem 0 var(--k);padding:0 1rem;font:700 1.5rem/2.2rem var(--en);overflow:hidden;white-space:nowrap}
-#sw{width:5rem;margin-left:auto}
+#sw{width:4rem;height:4rem;object-fit:contain;margin:0 1rem 0 auto}
 #tabs{display:flex;height:3.1rem;border-bottom:.2rem solid var(--k);font-size:1.45rem}
 .tab{display:flex;align-items:center;gap:.8rem;padding:0 1.6rem;text-decoration:none;border-right:.2rem solid var(--k)}
 .tab img{width:2rem}.tab.on{background:var(--p);color:#fff}.tab.on img{filter:invert(1)}.tab.off{opacity:.35}
@@ -100,6 +100,7 @@ body{font-size:1.7rem}
   <div id="st"><span>SSSD – OC MIRISHIRA KIKAKU</span><div class="ar dw"><img src="assets/left.svg" alt=""></div></div>
 </div>
 <script>
+(() => {
 // ===== 設定 =====
 const API = 'https://script.google.com/macros/s/AKfycbz_qORe0kopvXe88i6ESel1nWPjRn5y02u4HvvLz3sAcSQlubKn7F9Ig7cftn4yWeMgqw/exec';
 const FORM_ANSWER = 'https://docs.google.com/forms/d/e/1FAIpQLSdPd_Qb4IHCFfQOR2Srsun_k3sygtGg8QTjwHjinnkb9BevZQ/viewform?usp=header';
@@ -107,13 +108,13 @@ const FORM_JOIN = 'https://docs.google.com/forms/d/e/1FAIpQLSd1hidiZQlB1U8OjVSGi
 const DESC = 'ここに企画説明文を入力ここに企画説明文を入力ここに企画説明文を入力ここに企画説明文を入力ここに企画説明文を入力ここに企画説明文を入力ここに企画説明文を入力ここに企画説明文を入力ここに企画説明文を入力ここに企画説明文を入力ここに企画説明文を入力ここに企画説明文を入力ここに企画説明文を入力';
 
 const $ = id => document.getElementById(id);
-const main = $('main');
+const mainEl = $('main');
 $('join').href = FORM_JOIN;
 let pw = localStorage.getItem('pw') || '', timer;
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';').replace(/\n/g, '<br>');
 const pic = (u, c) => `<div class="ph ${c || ''}">${u ? `<img loading="lazy" src="${esc(u)}" alt="">` : ''}</div>`;
-const view = h => { main.innerHTML = h; requestAnimationFrame(sync); };
+const view = h => { mainEl.innerHTML = h; requestAnimationFrame(sync); };
 
 async function api(action, n, k) {
   const r = await fetch(API + '?action=' + action + '&n=' + encodeURIComponent(n || '') + '&k=' + encodeURIComponent(k || '') + '&pw=' + encodeURIComponent(pw));
@@ -128,7 +129,7 @@ function login(msg) {
   $('pb').onclick = () => { pw = $('pi').value; localStorage.setItem('pw', pw); route(); };
 }
 
-async function top() {
+async function home() {
   const cs = await api('creators');
   view(`<div id="hd"><img id="lg" src="assets/logo.svg" alt="OC 創作者同好会 ミリしら企画"><p id="ds">${esc(DESC)}</p></div>` +
     (cs.length ? `<div class="gd">${cs.map(c => `<div><div class="th">${pic(c.chars[0].img, 'r')}<div class="nm"><b>${c.n}</b><span>${esc(c.nick)}</span></div></div><a class="b" href="#/u/${c.n}">詳細を見る・みんなの回答</a></div>`).join('')}</div>` : '<p>まだ出題者がいません</p>') +
@@ -175,12 +176,13 @@ async function page(n, k) {
 async function route() {
   clearInterval(timer);
   if (!pw) return login();
+  view('<p>読み込み中…</p>');
   try {
     const h = location.hash;
     let m;
     if ((m = h.match(/^#\/c\/(\d+)-(\d+)$/))) await page(m[1], m[2]);
     else if ((m = h.match(/^#\/u\/(\d+)$/))) await creator(m[1]);
-    else await top();
+    else await home();
   } catch (e) {
     if (e.message !== 'pw') view('<p>読み込みに失敗しました。時間をおいて再読み込みしてください。</p>');
   }
@@ -201,8 +203,10 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest('.b')
 const rel = () => document.querySelectorAll('.b.dn').forEach(b => { b.classList.remove('dn'); b.classList.add('up'); setTimeout(() => b.classList.remove('up'), 150); });
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, rel));
 
+addEventListener('error', e => view('<p>エラーが発生しました：' + esc(e.message) + '</p>'));
 window.onhashchange = route;
 route();
+})();
 </script>
 </body>
 </html>
