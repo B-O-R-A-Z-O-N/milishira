@@ -199,6 +199,7 @@ body.lg #lgn{display:flex;position:fixed;inset:0;flex-direction:column;align-ite
 .lh{text-align:right;margin-left:auto;font:1.5rem var(--dot)}.lh>span{display:block}.lh i{font-style:normal;color:var(--pt)}.ld{font:1.3rem var(--dt);color:var(--g5)}
 .c1,.c2,.c4{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}.c1{-webkit-line-clamp:1}.c2{-webkit-line-clamp:2}.c4{-webkit-line-clamp:4}
 .lk{width:max-content;margin:.4rem 0 5rem auto;text-decoration:none}
+.pk .tl{margin:0 0 1.2rem}.pk .bw{margin-bottom:2.2rem}.pk .lk{margin-bottom:3.2rem}
 .lk.dn,.lk.up{animation:none} /* 「最新の回答」のピンクのボタン：ピンクのまま押し込まれるだけ（市松模様・白への変化なし） */
 #scan{position:fixed;inset:0;z-index:var(--sz,-1);pointer-events:none;overflow:hidden;opacity:var(--so1,.2);animation:scanpulse var(--sd,.7s) linear infinite;will-change:opacity}
 #scan i{position:absolute;left:0;right:0;top:0;height:calc(100% + var(--sp,8px));background:repeating-linear-gradient(var(--scn) 0 var(--st,4px),transparent var(--st,4px) var(--sp,8px));animation:scanmove var(--ss,4s) linear infinite;will-change:transform}
@@ -439,6 +440,8 @@ const DEFAULTS = {
   TITLE_CHARACTER: 'Character {n}-{k}',
   TITLE_LATEST: 'Most recent',
   TITLE_IMAGE: 'Picture',
+  PICK_ON: true,
+  PICK_LABEL: '【つまみ読み】全ミリしらの中から抜粋！（{min}分ごとに更新）',
   THEME: 'classic',
   WALL_PIXEL: 2,
   DESC: '「オリジナルキャラクターミリしら企画」では、\nみなさんの自作キャラクターを題材に，みんなで「こいつこういうキャラなんじゃね？」「なんかこいつこういう名前っぽくね？」「俺，中学の頃こいつとこんな出会いしてた気がするんだよな？？」「こいつ絶対こんな過去あってほしいよな！！」など\nある事ない事書いて楽しむ創作者同好会の企画となっています！みなさんの投稿をお待ちしています！',
@@ -446,7 +449,7 @@ const DEFAULTS = {
 const SET = Object.assign({}, DEFAULTS, window.SETTINGS || {});
 // 'right ' のような、末尾の空白・全角文字・大文字が混ざった書き間違いでも、読み取れるようにそろえる（選択式の項目だけ）
 ['ICON_BTN', 'COUNTER_KIND', 'LOADING_ALIGN', 'EMPTY_BTN_POS', 'LIST_BTN_SIDE'].forEach(k => { if (typeof SET[k] === 'string') SET[k] = SET[k].normalize('NFKC').trim().toLowerCase(); });
-const { API, FORM_ANSWER, FORM_JOIN, MAX_CHARS, EXTRA_ROWS, SOUND_ON, SOUND_VOL, SCAN_ON, SCAN_THICK, SCAN_GAP, SCAN_SPEED, SCAN_OPACITY, SCAN_PULSE, SCAN_MOBILE, SCAN_FRONT, HERO_SCAN_ON, HERO_SCAN_OPACITY, CREATOR_ARROWS, ICON_BTN, COUNTER_ON, COUNTER_KIND, COUNTER_TEXT, NAME_BREAK_AFTER, NAME_BREAK_BEFORE, SCROLL_THUMB, WIN_MARGIN, CARD_TITLE_ON, CARD_TITLE_SIZE, CARD_TITLE_TOP, CARD_TITLE_BOTTOM, CARD_TITLE_LEFT, CREATOR_GAP, LOADING_ALIGN, SHOW_EMPTY_TEASER, EMPTY_BTN_POS, HIDE_LIST_BTN, LIST_BTN_SIDE, NAV_BTN_ON, NAV_HIDE_FROM_LATEST, SETTINGS_BTN_ON, TOP_POST_BTN_ON, THEME, WALL_PIXEL, DESC, HIDE_FRAME_BOTTOM_SP, TITLE_TOP, TITLE_CREATOR, TITLE_CHARACTER, TITLE_LATEST, TITLE_IMAGE } = SET;
+const { API, FORM_ANSWER, FORM_JOIN, MAX_CHARS, EXTRA_ROWS, SOUND_ON, SOUND_VOL, SCAN_ON, SCAN_THICK, SCAN_GAP, SCAN_SPEED, SCAN_OPACITY, SCAN_PULSE, SCAN_MOBILE, SCAN_FRONT, HERO_SCAN_ON, HERO_SCAN_OPACITY, CREATOR_ARROWS, ICON_BTN, COUNTER_ON, COUNTER_KIND, COUNTER_TEXT, NAME_BREAK_AFTER, NAME_BREAK_BEFORE, SCROLL_THUMB, WIN_MARGIN, CARD_TITLE_ON, CARD_TITLE_SIZE, CARD_TITLE_TOP, CARD_TITLE_BOTTOM, CARD_TITLE_LEFT, CREATOR_GAP, LOADING_ALIGN, SHOW_EMPTY_TEASER, EMPTY_BTN_POS, HIDE_LIST_BTN, LIST_BTN_SIDE, NAV_BTN_ON, NAV_HIDE_FROM_LATEST, SETTINGS_BTN_ON, TOP_POST_BTN_ON, THEME, WALL_PIXEL, DESC, HIDE_FRAME_BOTTOM_SP, TITLE_TOP, TITLE_CREATOR, TITLE_CHARACTER, TITLE_LATEST, TITLE_IMAGE, PICK_ON, PICK_LABEL } = SET;
 if (!(HIDE_FRAME_BOTTOM_SP === false || String(HIDE_FRAME_BOTTOM_SP).trim().toLowerCase() === 'false')) document.documentElement.classList.add('nofb');
 
 const { I, applyIcons } = window.__TH;
@@ -547,14 +550,48 @@ function login(msg) {
   $('pi').focus();
 }
 
+// ===== トップページの「つまみ読み」 =====
+// サーバー（Code.gs の pick）が、時刻から「いまの枠」の1件を決めて返す。誰が開いても同じ。切り替わる時刻までは、このブラウザにも覚えておく
+const pkOn = !(PICK_ON === false || String(PICK_ON).trim().toLowerCase() === 'false');
+let pkMem = null, pkInfl = null;
+function pickFetch() {
+  let h = pkMem;
+  if (!h) { try { h = JSON.parse(localStorage.getItem('mc_pick')); } catch (e) {} }
+  if (h && h.exp > Date.now()) { pkMem = h; return Promise.resolve(h.v); }
+  if (pkInfl) return pkInfl;
+  return pkInfl = api('pick').then(v => {
+    pkInfl = null;
+    if (v && !v.error && v.until) {
+      // 覚えておく長さ：次の枠に変わる時刻まで（サーバーの時計で測る）。ただし CACHE_SEC 秒を超えない（非表示にした回答を早めに反映するため）
+      const left = Math.max(0, v.until - v.now - 2000);
+      const o = { exp: Date.now() + Math.min(left, CACHE_SEC * 1000), v };
+      pkMem = o;
+      try { localStorage.setItem('mc_pick', JSON.stringify(o)); } catch (e) {}
+    }
+    return v;
+  }, e => { pkInfl = null; throw e; });
+}
+const pkHtml = v => {
+  const x = v.a;
+  const lab = String(PICK_LABEL == null ? '' : PICK_LABEL).trim().replace(/\{min\}/g, v.min);
+  return (lab ? `<p class="tl">${esc(lab)}</p>` : '') +
+    `<div class="bw"><div class="lc" ${x.d ? 'style="background:var(--w)"' : `style="background-image:linear-gradient(var(--pov),var(--pov)),url('${esc(x.img)}')"`}><div>${pic(x.img, 's')}</div><div class="lx"><div class="lr">${x.name ? '<div class="lb">こいつの名前<i class="co">：</i></div>' : '<div></div>'}<div class="lh"><span><i>${esc(x.nick)}</i>によるミリしら</span><span class="ld">${fmt(x.t)}</span></div></div>` +
+    (x.name ? `<div class="bn c1">${one(x.name)}</div>` : '') +
+    (x.line ? `<div class="lb">こいつはきっとこんなやつ<i class="co">：</i></div><div class="bl c2">${one(x.line)}</div>` : '') +
+    (x.desc ? `<div class="bd c2">${esc(x.desc)}</div>` : '') +
+    `</div></div></div><a class="b bp lk" href="#/c/${x.n}-${x.k}">キャラクター詳細・このキャラクターの他のミリしらも見る</a><hr class="hl">`;
+};
+
 async function home() {
+  const pp = pkOn ? pickFetch().catch(() => null) : null; // 一覧と同時に取りに行く（待たずに表示し、届いたら枠を出す）
   const cs = await apiC('creators');
   const cols = matchMedia('(max-width:720px)').matches ? 2 : 4;
   const emptyN = (cols - cs.length % cols) % cols + EXTRA_ROWS * cols;
   const empties = Array(emptyN).fill('<div class="ph0" aria-hidden="true"><div class="th"><div class="ph s"></div><div class="nm"></div></div><div class="b off">詳細を見る・みんなの回答</div></div>').join('');
-  view(`<div id="hd">${I('logo', 'pt', 'OC 創作者同好会 ミリしら企画', 'id="lg"')}<div id="hr"><p id="ds">${esc(DESC).replace(/\n/g, '<br>')}</p>${TOP_POST_BTN_ON === false || String(TOP_POST_BTN_ON).trim().toLowerCase() === 'false' ? '' : `<a class="b tp" href="${FORM_ANSWER}" target="_blank" rel="noopener"><b class="pt">+ミリしらを投稿する</b></a>`}</div></div>` + '<hr class="hl">' +
+  view(`<div id="hd">${I('logo', 'pt', 'OC 創作者同好会 ミリしら企画', 'id="lg"')}<div id="hr"><p id="ds">${esc(DESC).replace(/\n/g, '<br>')}</p>${TOP_POST_BTN_ON === false || String(TOP_POST_BTN_ON).trim().toLowerCase() === 'false' ? '' : `<a class="b tp" href="${FORM_ANSWER}" target="_blank" rel="noopener"><b class="pt">+ミリしらを投稿する</b></a>`}</div></div>` + '<hr class="hl">' + (pkOn ? '<div id="pk" class="pk"></div>' : '') +
     `<div class="gd">${cs.map(c => `<div><div class="th">${pic(c.icon || repChar(c).img, 's')}<div class="nm"><b>${c.n}</b><span>${esc(c.nick)}</span></div></div><a class="b" href="#/u/${c.n}">詳細を見る・みんなの回答</a></div>`).join('') + empties}</div>` +
     `<a class="b post" id="go" href="${FORM_ANSWER}" target="_blank" rel="noopener"><b class="pt">ミリしらを投稿する</b><small>（フォームで創作者を選んでミリしらを投稿できます）</small></a>`);
+  if (pp) pp.then(v => { const el = document.getElementById('pk'); if (el && v && !v.error && v.a) el.innerHTML = pkHtml(v); }); // 回答が0件・失敗のときは、枠ごと出さない
 }
 
 const one = t => esc(String(t).replace(/\n/g, ' '));
