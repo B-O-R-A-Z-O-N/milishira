@@ -200,14 +200,16 @@ body.lg #lgn{display:flex;position:fixed;inset:0;flex-direction:column;align-ite
 .c1,.c2,.c4{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}.c1{-webkit-line-clamp:1}.c2{-webkit-line-clamp:2}.c4{-webkit-line-clamp:4}
 .lk{width:max-content;margin:.4rem 0 5rem auto;text-decoration:none}
 .pk .tl{margin:0 0 1.2rem}.pk .bw{margin-bottom:2.2rem}.pk .lk{margin-bottom:3.2rem}
-/* 「最新の回答」の上の、並び順と総数 */
-.ls{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.2rem 2.4rem;margin:-1.6rem 0 3.2rem}
-.sl{display:flex;align-items:center;gap:.8rem;font:1.4rem var(--dot)}.sw{position:relative;display:block}
-.sw::after{content:"";position:absolute;right:1.1rem;top:50%;margin-top:-.3rem;border:.6rem solid transparent;border-top:.8rem solid var(--k);border-bottom:0;pointer-events:none}
-#lsel{appearance:none;-webkit-appearance:none;border-radius:0;margin:0;background:var(--w);color:var(--k);border:.3rem solid var(--k);box-shadow:.4rem .4rem 0 var(--sh);padding:.7rem 3.6rem .7rem 1.2rem;font-family:var(--dot);font-size:max(1.5rem,16px);line-height:1.3;cursor:pointer;max-width:100%}
-#lsel:focus-visible{outline:.3rem dashed var(--k);outline-offset:.3rem}
-.lcn{display:flex;flex-wrap:wrap;gap:.4rem 2.2rem;margin-left:auto;font:1.4rem var(--dot)}.lcn b{font-weight:400;color:var(--pt)}
-@media(max-width:720px){.ls{flex-direction:column;align-items:stretch;gap:1.4rem;margin-top:-2rem}.sl,.lcn{font-size:1.8rem}.lcn{margin-left:0}.sw{flex:1;min-width:0}#lsel{width:100%}}
+/* 「最新の回答」の上の、並び順（戻る・並び順・投稿の3つを1列に）と総数 */
+.ls{display:flex;justify-content:flex-end;margin:-1.6rem 0 3.2rem}
+.lcn{display:flex;flex-wrap:wrap;gap:.4rem 2.2rem;font:1.4rem var(--dot)}.lcn b{font-weight:400;color:var(--pt)}
+.lt.ws{align-items:center}
+.sb{position:relative;display:flex;align-items:center;flex:none;box-sizing:border-box;width:calc(14em + 5.4rem);max-width:100%;min-width:0;background:var(--w);color:var(--k);border:.3rem solid var(--k);box-shadow:.4rem .4rem 0 var(--sh);padding:.9rem 3.4rem .9rem 1.4rem;font:1.4rem/1.3 var(--dot);cursor:pointer}
+.sb::after{content:"";position:absolute;right:1.2rem;top:50%;margin-top:-.3rem;border:.6rem solid transparent;border-top:.8rem solid var(--k);border-bottom:0;pointer-events:none}
+.sv{display:block;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#lsel{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;font-size:16px;appearance:none;-webkit-appearance:none}
+.sb:has(#lsel:focus-visible){outline:.3rem dashed var(--k);outline-offset:.3rem}
+@media(max-width:720px){.lcn{font-size:1.8rem}.ls{justify-content:flex-start;margin-top:-1rem}#main .lt.ws{flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:1.6rem}#main .lt.ws>.b:first-child{flex:none}#main .lt.ws .sb{flex:1;width:auto;font-size:1.35rem;padding:.9rem 3rem .9rem 1rem}#main .lt.ws .pst{flex:0 0 100%}}
 .lk.dn,.lk.up{animation:none} /* 「最新の回答」のピンクのボタン：ピンクのまま押し込まれるだけ（市松模様・白への変化なし） */
 #scan{position:fixed;inset:0;z-index:var(--sz,-1);pointer-events:none;overflow:hidden;opacity:var(--so1,.2);animation:scanpulse var(--sd,.7s) linear infinite;will-change:opacity}
 #scan i{position:absolute;left:0;right:0;top:0;height:calc(100% + var(--sp,8px));background:repeating-linear-gradient(var(--scn) 0 var(--st,4px),transparent var(--st,4px) var(--sp,8px));animation:scanmove var(--ss,4s) linear infinite;will-change:transform}
@@ -662,21 +664,21 @@ async function latestPage() {
   const mode0 = SORTS.some(s => s[0] === dm) ? dm : 'new';
   let rows = sortBy(mode0);
   const nChar = Array.isArray(cs) ? cs.reduce((a, c) => a + (c.chars ? c.chars.length : 0), 0) : null; // 登録されている全キャラクターの数
-  const sortUi = no(LATEST_SORT_ON) ? '' : `<label class="sl"><span>並び順<i class="co">：</i></span><span class="sw"><select id="lsel">${SORTS.map(s => `<option value="${s[0]}"${s[0] === mode0 ? ' selected' : ''}>${s[1]}</option>`).join('')}</select></span></label>`;
+  const sortUi = no(LATEST_SORT_ON) ? '' : `<label class="sb"><span class="sv" id="lsv">${SORTS.find(s => s[0] === mode0)[1]}</span><select id="lsel" aria-label="並び順">${SORTS.map(s => `<option value="${s[0]}"${s[0] === mode0 ? ' selected' : ''}>${s[1]}</option>`).join('')}</select></label>`;
   const cntUi = no(LATEST_COUNT_ON) ? '' : `<div class="lcn"><span>ミリしら総数<i class="co">：</i><b>${L.length}</b>件</span>${nChar == null ? '' : `<span>キャラクター総数<i class="co">：</i><b>${nChar}</b>人</span>`}</div>`;
-  const bar = sortUi || cntUi ? `<div class="ls">${sortUi}${cntUi}</div>` : '';
+  const bar = cntUi ? `<div class="ls">${cntUi}</div>` : '';
   const card = x => `<div class="bw"><div class="lc" ${x.d ? 'style="background:var(--w)"' : `style="background-image:linear-gradient(var(--pov),var(--pov)),url('${esc(x.img)}')"`}><div>${pic(x.img, 's')}</div><div class="lx"><div class="lr">${x.name ? '<div class="lb">こいつの名前<i class="co">：</i></div>' : '<div></div>'}<div class="lh"><span><i>${esc(x.nick)}</i>によるミリしら</span><span class="ld">${fmt(x.t)}</span></div></div>` +
     (x.name ? `<div class="bn c1">${one(x.name)}</div>` : '') +
     (x.line ? `<div class="lb">こいつはきっとこんなやつ<i class="co">：</i></div><div class="bl c2">${one(x.line)}</div>` : '') +
     (x.desc ? `<div class="bd c4">${esc(x.desc)}</div>` : '') +
     `</div></div></div><a class="b bp lk" href="#/c/${x.n}-${x.k}">キャラクター詳細・このキャラクターの他のミリしらも見る</a>`;
-  view(`<div class="lt"><a class="b" href="#/">${TRI}トップページへ戻る</a><a class="b pst" href="${FORM_ANSWER}" target="_blank" rel="noopener"><b class="pt">ミリしらを投稿する +</b></a></div>${bar}<div id="ll"></div>`);
+  view(`<div class="lt${sortUi ? ' ws' : ''}"><a class="b" href="#/">${TRI}トップページへ戻る</a>${sortUi}<a class="b pst" href="${FORM_ANSWER}" target="_blank" rel="noopener"><b class="pt">ミリしらを投稿する +</b></a></div>${bar}<div id="ll"></div>`);
   const fill = () => {
     $('ll').innerHTML = rows.length ? rows.slice(0, shown).map(card).join('') + (rows.length > shown ? '<div style="text-align:center"><a class="b" id="more2" style="display:inline-block">もっと表示</a></div>' : '') : '<p class="none">まだミリしらが投稿されていません</p>';
     const m = $('more2'); if (m) m.onclick = () => { shown += 10; fill(); };
     sync();
   };
-  const sel = $('lsel'); if (sel) sel.onchange = () => { rows = sortBy(sel.value); shown = 20; fill(); }; // 並び替えたら、20件目まで表示し直す
+  const sel = $('lsel'), sv = $('lsv'); if (sel) sel.onchange = () => { if (sv) sv.textContent = sel.options[sel.selectedIndex].text; rows = sortBy(sel.value); shown = 20; fill(); }; // 並び替えたら、20件目まで表示し直す
   fill(); // この画面は自動更新しない（再読み込みで最新になる）
 }
 
