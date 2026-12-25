@@ -200,6 +200,14 @@ body.lg #lgn{display:flex;position:fixed;inset:0;flex-direction:column;align-ite
 .c1,.c2,.c4{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}.c1{-webkit-line-clamp:1}.c2{-webkit-line-clamp:2}.c4{-webkit-line-clamp:4}
 .lk{width:max-content;margin:.4rem 0 5rem auto;text-decoration:none}
 .pk .tl{margin:0 0 1.2rem}.pk .bw{margin-bottom:2.2rem}.pk .lk{margin-bottom:3.2rem}
+/* 「最新の回答」の上の、並び順と総数 */
+.ls{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.2rem 2.4rem;margin:-1.6rem 0 3.2rem}
+.sl{display:flex;align-items:center;gap:.8rem;font:1.4rem var(--dot)}.sw{position:relative;display:block}
+.sw::after{content:"";position:absolute;right:1.1rem;top:50%;margin-top:-.3rem;border:.6rem solid transparent;border-top:.8rem solid var(--k);border-bottom:0;pointer-events:none}
+#lsel{appearance:none;-webkit-appearance:none;border-radius:0;margin:0;background:var(--w);color:var(--k);border:.3rem solid var(--k);box-shadow:.4rem .4rem 0 var(--sh);padding:.7rem 3.6rem .7rem 1.2rem;font-family:var(--dot);font-size:max(1.5rem,16px);line-height:1.3;cursor:pointer;max-width:100%}
+#lsel:focus-visible{outline:.3rem dashed var(--k);outline-offset:.3rem}
+.lcn{display:flex;flex-wrap:wrap;gap:.4rem 2.2rem;margin-left:auto;font:1.4rem var(--dot)}.lcn b{font-weight:400;color:var(--pt)}
+@media(max-width:720px){.ls{flex-direction:column;align-items:stretch;gap:1.4rem;margin-top:-2rem}.sl,.lcn{font-size:1.8rem}.lcn{margin-left:0}.sw{flex:1;min-width:0}#lsel{width:100%}}
 .lk.dn,.lk.up{animation:none} /* 「最新の回答」のピンクのボタン：ピンクのまま押し込まれるだけ（市松模様・白への変化なし） */
 #scan{position:fixed;inset:0;z-index:var(--sz,-1);pointer-events:none;overflow:hidden;opacity:var(--so1,.2);animation:scanpulse var(--sd,.7s) linear infinite;will-change:opacity}
 #scan i{position:absolute;left:0;right:0;top:0;height:calc(100% + var(--sp,8px));background:repeating-linear-gradient(var(--scn) 0 var(--st,4px),transparent var(--st,4px) var(--sp,8px));animation:scanmove var(--ss,4s) linear infinite;will-change:transform}
@@ -442,6 +450,9 @@ const DEFAULTS = {
   TITLE_IMAGE: 'Picture',
   PICK_ON: true,
   PICK_LABEL: '【つまみ読み】全ミリしらの中から抜粋！（{min}分ごとに更新）',
+  LATEST_SORT_ON: true,
+  LATEST_COUNT_ON: true,
+  LATEST_SORT_DEFAULT: 'new',
   THEME: 'classic',
   WALL_PIXEL: 2,
   DESC: '「オリジナルキャラクターミリしら企画」では、\nみなさんの自作キャラクターを題材に，みんなで「こいつこういうキャラなんじゃね？」「なんかこいつこういう名前っぽくね？」「俺，中学の頃こいつとこんな出会いしてた気がするんだよな？？」「こいつ絶対こんな過去あってほしいよな！！」など\nある事ない事書いて楽しむ創作者同好会の企画となっています！みなさんの投稿をお待ちしています！',
@@ -449,7 +460,7 @@ const DEFAULTS = {
 const SET = Object.assign({}, DEFAULTS, window.SETTINGS || {});
 // 'right ' のような、末尾の空白・全角文字・大文字が混ざった書き間違いでも、読み取れるようにそろえる（選択式の項目だけ）
 ['ICON_BTN', 'COUNTER_KIND', 'LOADING_ALIGN', 'EMPTY_BTN_POS', 'LIST_BTN_SIDE'].forEach(k => { if (typeof SET[k] === 'string') SET[k] = SET[k].normalize('NFKC').trim().toLowerCase(); });
-const { API, FORM_ANSWER, FORM_JOIN, MAX_CHARS, EXTRA_ROWS, SOUND_ON, SOUND_VOL, SCAN_ON, SCAN_THICK, SCAN_GAP, SCAN_SPEED, SCAN_OPACITY, SCAN_PULSE, SCAN_MOBILE, SCAN_FRONT, HERO_SCAN_ON, HERO_SCAN_OPACITY, CREATOR_ARROWS, ICON_BTN, COUNTER_ON, COUNTER_KIND, COUNTER_TEXT, NAME_BREAK_AFTER, NAME_BREAK_BEFORE, SCROLL_THUMB, WIN_MARGIN, CARD_TITLE_ON, CARD_TITLE_SIZE, CARD_TITLE_TOP, CARD_TITLE_BOTTOM, CARD_TITLE_LEFT, CREATOR_GAP, LOADING_ALIGN, SHOW_EMPTY_TEASER, EMPTY_BTN_POS, HIDE_LIST_BTN, LIST_BTN_SIDE, NAV_BTN_ON, NAV_HIDE_FROM_LATEST, SETTINGS_BTN_ON, TOP_POST_BTN_ON, THEME, WALL_PIXEL, DESC, HIDE_FRAME_BOTTOM_SP, TITLE_TOP, TITLE_CREATOR, TITLE_CHARACTER, TITLE_LATEST, TITLE_IMAGE, PICK_ON, PICK_LABEL } = SET;
+const { API, FORM_ANSWER, FORM_JOIN, MAX_CHARS, EXTRA_ROWS, SOUND_ON, SOUND_VOL, SCAN_ON, SCAN_THICK, SCAN_GAP, SCAN_SPEED, SCAN_OPACITY, SCAN_PULSE, SCAN_MOBILE, SCAN_FRONT, HERO_SCAN_ON, HERO_SCAN_OPACITY, CREATOR_ARROWS, ICON_BTN, COUNTER_ON, COUNTER_KIND, COUNTER_TEXT, NAME_BREAK_AFTER, NAME_BREAK_BEFORE, SCROLL_THUMB, WIN_MARGIN, CARD_TITLE_ON, CARD_TITLE_SIZE, CARD_TITLE_TOP, CARD_TITLE_BOTTOM, CARD_TITLE_LEFT, CREATOR_GAP, LOADING_ALIGN, SHOW_EMPTY_TEASER, EMPTY_BTN_POS, HIDE_LIST_BTN, LIST_BTN_SIDE, NAV_BTN_ON, NAV_HIDE_FROM_LATEST, SETTINGS_BTN_ON, TOP_POST_BTN_ON, THEME, WALL_PIXEL, DESC, HIDE_FRAME_BOTTOM_SP, TITLE_TOP, TITLE_CREATOR, TITLE_CHARACTER, TITLE_LATEST, TITLE_IMAGE, PICK_ON, PICK_LABEL, LATEST_SORT_ON, LATEST_COUNT_ON, LATEST_SORT_DEFAULT } = SET;
 if (!(HIDE_FRAME_BOTTOM_SP === false || String(HIDE_FRAME_BOTTOM_SP).trim().toLowerCase() === 'false')) document.documentElement.classList.add('nofb');
 
 const { I, applyIcons } = window.__TH;
@@ -631,19 +642,41 @@ const bubbleX = x => `<div class="bw"><div class="bx"><div class="by"><i>${esc(x
   `<div class="ft"><span>${fmt(x.t)}</span>${I('mark', 'ft')}</div></div></div>`;
 
 async function latestPage() {
-  const list = await apiC('latest');
+  const [list, cs] = await Promise.all([apiC('latest'), apiC('creators').catch(() => null)]);
   let shown = 20;
+  // ===== 総数の表示と、並び替え（届いた全件をブラウザの中で並べ替える。選んだ並び順は覚えず、開くたびに初期の並び順＝新着順に戻る） =====
+  const L = Array.isArray(list) ? list : [];
+  const no = v => v === false || String(v).trim().toLowerCase() === 'false';
+  const SORTS = [['new', '新着順'], ['old', '古い順'], ['nick', 'ミリしら投稿者別'], ['nickr', 'ミリしら投稿者別・逆'], ['chr', 'キャラクター別'], ['chrr', 'キャラクター別・逆'], ['cnt', 'ミリしらの多いキャラクター順']];
+  const coll = new Intl.Collator('ja', { numeric: true }); // 五十音順（数字は大きさ順。漢字は読みが分からないので文字コード順）
+  const nkey = s => { const t = String(s == null ? '' : s).normalize('NFKC').trim(); return t.replace(/^[^\p{L}\p{N}]+/u, '') || t; }; // 頭の記号は無視して並べる
+  const cntBy = {}; L.forEach(x => { const k = x.n + '-' + x.k; cntBy[k] = (cntBy[k] || 0) + 1; });
+  const chron = (a, b) => a.x.t - b.x.t || b.i - a.i; // 古い順（同時刻は、元の並びの逆）
+  const byNick = (a, b) => coll.compare(nkey(a.x.nick), nkey(b.x.nick)) || (a.x.nick < b.x.nick ? -1 : a.x.nick > b.x.nick ? 1 : 0) || chron(a, b);
+  const byChr = (a, b) => (+a.x.n - +b.x.n) || (a.x.k - b.x.k) || chron(a, b);
+  const byCnt = (a, b) => (cntBy[b.x.n + '-' + b.x.k] - cntBy[a.x.n + '-' + a.x.k]) || byChr(a, b);
+  const flip = f => (a, b) => f(b, a); // 「逆」は、グループの順も、中のミリしらの順も、まるごと逆にする
+  const CMP = { new: flip(chron), old: chron, nick: byNick, nickr: flip(byNick), chr: byChr, chrr: flip(byChr), cnt: byCnt };
+  const sortBy = m => L.map((x, i) => ({ x, i })).sort(CMP[m] || CMP.new).map(d => d.x);
+  const dm = String(LATEST_SORT_DEFAULT == null ? '' : LATEST_SORT_DEFAULT).trim().toLowerCase();
+  const mode0 = SORTS.some(s => s[0] === dm) ? dm : 'new';
+  let rows = sortBy(mode0);
+  const nChar = Array.isArray(cs) ? cs.reduce((a, c) => a + (c.chars ? c.chars.length : 0), 0) : null; // 登録されている全キャラクターの数
+  const sortUi = no(LATEST_SORT_ON) ? '' : `<label class="sl"><span>並び順<i class="co">：</i></span><span class="sw"><select id="lsel">${SORTS.map(s => `<option value="${s[0]}"${s[0] === mode0 ? ' selected' : ''}>${s[1]}</option>`).join('')}</select></span></label>`;
+  const cntUi = no(LATEST_COUNT_ON) ? '' : `<div class="lcn"><span>ミリしら総数<i class="co">：</i><b>${L.length}</b>件</span>${nChar == null ? '' : `<span>キャラクター総数<i class="co">：</i><b>${nChar}</b>人</span>`}</div>`;
+  const bar = sortUi || cntUi ? `<div class="ls">${sortUi}${cntUi}</div>` : '';
   const card = x => `<div class="bw"><div class="lc" ${x.d ? 'style="background:var(--w)"' : `style="background-image:linear-gradient(var(--pov),var(--pov)),url('${esc(x.img)}')"`}><div>${pic(x.img, 's')}</div><div class="lx"><div class="lr">${x.name ? '<div class="lb">こいつの名前<i class="co">：</i></div>' : '<div></div>'}<div class="lh"><span><i>${esc(x.nick)}</i>によるミリしら</span><span class="ld">${fmt(x.t)}</span></div></div>` +
     (x.name ? `<div class="bn c1">${one(x.name)}</div>` : '') +
     (x.line ? `<div class="lb">こいつはきっとこんなやつ<i class="co">：</i></div><div class="bl c2">${one(x.line)}</div>` : '') +
     (x.desc ? `<div class="bd c4">${esc(x.desc)}</div>` : '') +
     `</div></div></div><a class="b bp lk" href="#/c/${x.n}-${x.k}">キャラクター詳細・このキャラクターの他のミリしらも見る</a>`;
-  view(`<div class="lt"><a class="b" href="#/">${TRI}トップページへ戻る</a><a class="b pst" href="${FORM_ANSWER}" target="_blank" rel="noopener"><b class="pt">ミリしらを投稿する +</b></a></div><div id="ll"></div>`);
+  view(`<div class="lt"><a class="b" href="#/">${TRI}トップページへ戻る</a><a class="b pst" href="${FORM_ANSWER}" target="_blank" rel="noopener"><b class="pt">ミリしらを投稿する +</b></a></div>${bar}<div id="ll"></div>`);
   const fill = () => {
-    $('ll').innerHTML = list.length ? list.slice(0, shown).map(card).join('') + (list.length > shown ? '<div style="text-align:center"><a class="b" id="more2" style="display:inline-block">もっと表示</a></div>' : '') : '<p class="none">まだミリしらが投稿されていません</p>';
+    $('ll').innerHTML = rows.length ? rows.slice(0, shown).map(card).join('') + (rows.length > shown ? '<div style="text-align:center"><a class="b" id="more2" style="display:inline-block">もっと表示</a></div>' : '') : '<p class="none">まだミリしらが投稿されていません</p>';
     const m = $('more2'); if (m) m.onclick = () => { shown += 10; fill(); };
     sync();
   };
+  const sel = $('lsel'); if (sel) sel.onchange = () => { rows = sortBy(sel.value); shown = 20; fill(); }; // 並び替えたら、20件目まで表示し直す
   fill(); // この画面は自動更新しない（再読み込みで最新になる）
 }
 
