@@ -460,6 +460,12 @@ const DEFAULTS = {
   LATEST_SORT_DEFAULT: 'new',
   RANDOM_TAB_ON: true,
   RANDOM_TAB_RIGHT: true,
+  DEMO_MODE: false,
+  DEMO_CREATORS: 12,
+  DEMO_CHARS_MAX: 5,
+  DEMO_ANSWERS: 150,
+  DEMO_DELAY: 700,
+  DEMO_COUNTER: 1234,
   THEME: 'classic',
   WALL_PIXEL: 2,
   DESC: '「オリジナルキャラクターミリしら企画」では、\nみなさんの自作キャラクターを題材に，みんなで「こいつこういうキャラなんじゃね？」「なんかこいつこういう名前っぽくね？」「俺，中学の頃こいつとこんな出会いしてた気がするんだよな？？」「こいつ絶対こんな過去あってほしいよな！！」など\nある事ない事書いて楽しむ創作者同好会の企画となっています！みなさんの投稿をお待ちしています！',
@@ -467,7 +473,7 @@ const DEFAULTS = {
 const SET = Object.assign({}, DEFAULTS, window.SETTINGS || {});
 // 'right ' のような、末尾の空白・全角文字・大文字が混ざった書き間違いでも、読み取れるようにそろえる（選択式の項目だけ）
 ['ICON_BTN', 'COUNTER_KIND', 'LOADING_ALIGN', 'EMPTY_BTN_POS', 'LIST_BTN_SIDE'].forEach(k => { if (typeof SET[k] === 'string') SET[k] = SET[k].normalize('NFKC').trim().toLowerCase(); });
-const { API, FORM_ANSWER, FORM_JOIN, MAX_CHARS, EXTRA_ROWS, SOUND_ON, SOUND_VOL, SCAN_ON, SCAN_THICK, SCAN_GAP, SCAN_SPEED, SCAN_OPACITY, SCAN_PULSE, SCAN_MOBILE, SCAN_FRONT, HERO_SCAN_ON, HERO_SCAN_OPACITY, CREATOR_ARROWS, ICON_BTN, COUNTER_ON, COUNTER_KIND, COUNTER_TEXT, NAME_BREAK_AFTER, NAME_BREAK_BEFORE, SCROLL_THUMB, WIN_MARGIN, CARD_TITLE_ON, CARD_TITLE_SIZE, CARD_TITLE_TOP, CARD_TITLE_BOTTOM, CARD_TITLE_LEFT, CREATOR_GAP, LOADING_ALIGN, SHOW_EMPTY_TEASER, EMPTY_BTN_POS, HIDE_LIST_BTN, LIST_BTN_SIDE, NAV_BTN_ON, NAV_HIDE_FROM_LATEST, SETTINGS_BTN_ON, TOP_POST_BTN_ON, THEME, WALL_PIXEL, DESC, HIDE_FRAME_BOTTOM_SP, TITLE_TOP, TITLE_CREATOR, TITLE_CHARACTER, TITLE_LATEST, TITLE_IMAGE, PICK_ON, PICK_LABEL, LATEST_SORT_ON, LATEST_COUNT_ON, LATEST_SORT_DEFAULT, RANDOM_TAB_ON, RANDOM_TAB_RIGHT } = SET;
+const { API, FORM_ANSWER, FORM_JOIN, MAX_CHARS, EXTRA_ROWS, SOUND_ON, SOUND_VOL, SCAN_ON, SCAN_THICK, SCAN_GAP, SCAN_SPEED, SCAN_OPACITY, SCAN_PULSE, SCAN_MOBILE, SCAN_FRONT, HERO_SCAN_ON, HERO_SCAN_OPACITY, CREATOR_ARROWS, ICON_BTN, COUNTER_ON, COUNTER_KIND, COUNTER_TEXT, NAME_BREAK_AFTER, NAME_BREAK_BEFORE, SCROLL_THUMB, WIN_MARGIN, CARD_TITLE_ON, CARD_TITLE_SIZE, CARD_TITLE_TOP, CARD_TITLE_BOTTOM, CARD_TITLE_LEFT, CREATOR_GAP, LOADING_ALIGN, SHOW_EMPTY_TEASER, EMPTY_BTN_POS, HIDE_LIST_BTN, LIST_BTN_SIDE, NAV_BTN_ON, NAV_HIDE_FROM_LATEST, SETTINGS_BTN_ON, TOP_POST_BTN_ON, THEME, WALL_PIXEL, DESC, HIDE_FRAME_BOTTOM_SP, TITLE_TOP, TITLE_CREATOR, TITLE_CHARACTER, TITLE_LATEST, TITLE_IMAGE, PICK_ON, PICK_LABEL, LATEST_SORT_ON, LATEST_COUNT_ON, LATEST_SORT_DEFAULT, RANDOM_TAB_ON, RANDOM_TAB_RIGHT, DEMO_MODE, DEMO_CREATORS, DEMO_CHARS_MAX, DEMO_ANSWERS, DEMO_DELAY, DEMO_COUNTER } = SET;
 if (!(HIDE_FRAME_BOTTOM_SP === false || String(HIDE_FRAME_BOTTOM_SP).trim().toLowerCase() === 'false')) document.documentElement.classList.add('nofb');
 
 const { I, applyIcons } = window.__TH;
@@ -495,7 +501,14 @@ document.addEventListener('click', async e => {
   rndBusy = true;
   try { const t = await randomTarget(); if (t) location.hash = t; } catch (err) {} finally { rndBusy = false; }
 });
-let pw = localStorage.getItem('pw') || '', timer;
+// 撮影用モード：URLに ?demo があれば ON（?demo=0 なら OFF）。URLに無ければ settings.js の DEMO_MODE に従う
+const DEMO = (() => {
+  let q = null; try { q = new URLSearchParams(location.search).get('demo'); } catch (e) {}
+  if (q !== null) return !/^(0|false|off|no)$/i.test(q);
+  return DEMO_MODE === true || String(DEMO_MODE).trim().toLowerCase() === 'true';
+})();
+if (DEMO) try { console.info('[撮影用モード] サーバーとは通信せず、仮のデータで表示しています'); } catch (e) {}
+let pw = DEMO ? 'demo' : (localStorage.getItem('pw') || ''), timer;
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';').replace(/\n/g, '<br>');
 // 代表のキャラ：画像がある最初のキャラ（全員画像なしなら1人目＝デフォルト画像）
@@ -540,7 +553,70 @@ function runBar() {
 }
 const view = (h, full) => { mainEl.classList.toggle('full', !!full); mainEl.style.backgroundImage = ''; mainEl.innerHTML = h; requestAnimationFrame(sync); };
 
+// 撮影用モードの、仮のデータ（毎回同じ内容。灰色の画像と、仮の文章だけ）
+let demoDB = null;
+function demoData() {
+  if (demoDB) return demoDB;
+  let sd = 20261225;
+  const rnd = () => { sd = (sd + 0x6D2B79F5) | 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const ri = n => Math.floor(rnd() * n);
+  const num = (v, d, lo, hi) => { v = Math.floor(Number(v)); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+  const NC = num(DEMO_CREATORS, 12, 1, 100), CM = num(DEMO_CHARS_MAX, 5, 1, 10), NA = num(DEMO_ANSWERS, 150, 0, 3000), NP = 25;
+  const GRAY = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="#c9cad1"/></svg>');
+  // ↓ 仮の文章（長さをいろいろ混ぜてあります）
+  const NAMES = ['サンプルキャラ', 'キャラクター名', 'ダミーキャラクター', 'サンプルキャラクターの長い名前'];
+  const OLINE = ['ここにキャラクターを一言で表した文章が入ります。', 'ここに代表的な台詞か、キャラクターを一行で表した文章が入ります（サンプル）。', 'ダミーの一行説明です。', '一行説明がとても長い場合の見え方を確認するためのダミーの文章で、文字数が多くなったときの折り返しの様子が分かります。'];
+  const ODESC = ['ここにキャラクターの詳細な説明文が入ります。', '性格や口調、好きなものなど、自由に書ける欄のサンプルです。', 'これは撮影用のダミーテキストで、実際の企画の内容とは関係ありません。', '詳細説明が長くなった場合の表示を確認するための文章です。文字数が増えても、枠の中に収まるように表示されます。'];
+  const CR = ['クレジット表記のサンプル', 'イラスト：サンプルさん'];
+  const AN = ['回答のサンプル名', 'ここに予想した名前が入ります', 'サンプルの予想名', 'ダミーの名前', '予想した名前が長い場合のサンプルです'];
+  const AL = ['こいつはきっとこんなやつ、の一言サンプルです', 'ここに一行で書いた予想が入ります', '短い回答サンプル', '一言回答が長くなった場合の見え方を確認するための、ダミーの文章です。折り返しの様子も分かります。'];
+  const AD = ['ここに詳細の予想が入ります。性格や口調、好きなものなどを自由に書ける欄のサンプルです。', 'ダミーの詳細回答です。', '詳細の回答が長くなった場合の表示を確認するための文章です。これは撮影用のダミーテキストで、実際の回答とは関係ありません。文字数が増えても枠の中に収まるように表示されます。'];
+  const creators = [], off = {};
+  for (let n = 1; n <= NC; n++) {
+    const cnt = n === 1 ? CM : n === 2 ? 1 : 1 + ri(CM), chars = [];
+    for (let k = 1; k <= cnt; k++) {
+      const id = n + '-' + k, full = rnd() < 0.85;
+      chars.push({ k, img: GRAY, d: 0, cr: rnd() < 0.3 ? CR[ri(CR.length)] : undefined });
+      off[id] = { name: NAMES[(n + k) % NAMES.length] + id, line: full || rnd() < 0.5 ? OLINE[ri(OLINE.length)] : '', desc: full || rnd() < 0.5 ? ODESC.slice(0, 1 + ri(ODESC.length)).join('') : '' };
+    }
+    creators.push({ n: String(n), nick: '創作者サンプル' + n, icon: '', chars });
+  }
+  const keys = []; creators.forEach(c => c.chars.forEach(ch => keys.push({ n: c.n, k: ch.k, w: 0.2 + rnd() * rnd() * 3 })));
+  const tw = keys.reduce((a, x) => a + x.w, 0), now = Date.now(), ans = [];
+  for (let i = 0; i < NA; i++) {
+    let r = rnd() * tw, kk = keys[keys.length - 1];
+    for (const x of keys) { r -= x.w; if (r <= 0) { kk = x; break; } }
+    const f = [rnd() < 0.9, rnd() < 0.7, rnd() < 0.55]; if (!f.some(Boolean)) f[0] = true;
+    ans.push({ n: kk.n, k: kk.k, nick: '回答者サンプル' + (1 + ri(NP)), name: f[0] ? AN[ri(AN.length)] : '', line: f[1] ? AL[ri(AL.length)] : '', desc: f[2] ? AD[ri(AD.length)] : '', t: now - Math.floor((i * 41 + rnd() * 30) * 60000) }); // 新しい順
+  }
+  return demoDB = { GRAY, creators, off, ans };
+}
+async function demoApi(action, n, k) {
+  const D = demoData();
+  await new Promise(r => setTimeout(r, Math.max(0, Number(DEMO_DELAY) || 0))); // 読み込み中の表示を撮れるように、少しだけ待つ
+  const strip = a => ({ nick: a.nick, name: a.name, line: a.line, desc: a.desc, t: a.t });
+  const cut = s => { s = String(s || ''); return s.length > 60 ? s.slice(0, 60) + '…' : s; };
+  if (action === 'creators') return D.creators;
+  if (action === 'reveal') return D.off[n + '-' + k] || {};
+  if (action === 'answers') return D.ans.filter(a => a.n === String(n) && String(a.k) === String(k)).map(strip);
+  if (action === 'latest') return D.ans.map(a => Object.assign({ n: a.n, k: a.k, img: D.GRAY, d: 0 }, strip(a)));
+  if (action === 'sample') {
+    const c = D.creators.find(x => x.n === String(n));
+    return c ? c.chars.map(ch => {
+      const all = D.ans.filter(a => a.n === c.n && a.k === ch.k);
+      for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = all[i]; all[i] = all[j]; all[j] = t; }
+      return { k: ch.k, picks: all.slice(0, 12).map(a => ({ nick: a.nick, name: cut(a.name), line: cut(a.line), desc: cut(a.desc), t: a.t })) };
+    }) : [];
+  }
+  if (action === 'pick') {
+    const MS = 30 * 60000, t0 = Date.now(), slot = Math.floor(t0 / MS), a = D.ans.length ? D.ans[Math.abs(Math.imul(slot, 0x9E3779B1) ^ 0x5bd1e995) % D.ans.length] : null;
+    return { slot, now: t0, until: (slot + 1) * MS, min: 30, a: a ? Object.assign({ n: a.n, k: a.k, img: D.GRAY, d: 0 }, strip(a)) : null };
+  }
+  return { error: 'bad' };
+}
+
 async function api(action, n, k) {
+  if (DEMO) return demoApi(action, n, k); // 撮影用モードでは、サーバーに一切つながない
   const r = await fetch(API + '?action=' + action + '&n=' + encodeURIComponent(n || '') + '&k=' + encodeURIComponent(k || '') + '&pw=' + encodeURIComponent(pw));
   const j = await r.json();
   if (j && j.error === 'pw') { localStorage.removeItem('pw'); pw = ''; login('パスワードが違います'); throw new Error('pw'); }
@@ -550,7 +626,7 @@ async function api(action, n, k) {
 // ===== 通信の高速化：一覧系はブラウザにも覚えさせる（最大 CACHE_SEC 秒。回答リストは毎回最新を取得）=====
 const CACHE_SEC = 150;
 const mem = {}, inflight = {};
-const KEEP = { creators: 1, latest: 1, sample: 1 }; // ブラウザ（localStorage）にも保存するもの。正解(reveal)は保存しない
+const KEEP = DEMO ? {} : { creators: 1, latest: 1, sample: 1 }; // ブラウザ（localStorage）にも保存するもの。正解(reveal)は保存しない
 function apiC(action, n, k) {
   const key = action + '|' + (n || '') + '|' + (k || '');
   let h = mem[key];
@@ -594,7 +670,7 @@ const pkOn = !(PICK_ON === false || String(PICK_ON).trim().toLowerCase() === 'fa
 let pkMem = null, pkInfl = null;
 function pickFetch() {
   let h = pkMem;
-  if (!h) { try { h = JSON.parse(localStorage.getItem('mc_pick')); } catch (e) {} }
+  if (!h && !DEMO) { try { h = JSON.parse(localStorage.getItem('mc_pick')); } catch (e) {} }
   if (h && h.exp > Date.now()) { pkMem = h; return Promise.resolve(h.v); }
   if (pkInfl) return pkInfl;
   return pkInfl = api('pick').then(v => {
@@ -604,7 +680,7 @@ function pickFetch() {
       const left = Math.max(0, v.until - v.now - 2000);
       const o = { exp: Date.now() + Math.min(left, CACHE_SEC * 1000), v };
       pkMem = o;
-      try { localStorage.setItem('mc_pick', JSON.stringify(o)); } catch (e) {}
+      if (!DEMO) { try { localStorage.setItem('mc_pick', JSON.stringify(o)); } catch (e) {} }
     }
     return v;
   }, e => { pkInfl = null; throw e; });
@@ -967,6 +1043,7 @@ try {
 } catch (e) {}
 async function countUp(login) {
   if (!pw) return;
+  if (DEMO) { if (COUNTER_ON) $('cntt').innerHTML = esc(COUNTER_TEXT).replace('{n}', '<u>' + String(Math.max(0, Math.floor(Number(DEMO_COUNTER)) || 0)).padStart(6, '0') + '</u>'); return; } // 撮影用：本物のカウンターには触れず、仮の数字を出す
   const skip = localStorage.getItem('nocount') === '1';
   const first = !skip && !localStorage.getItem('cnt_b');
   try {
