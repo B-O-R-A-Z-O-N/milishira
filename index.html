@@ -40,6 +40,7 @@ body.lg #cnt{display:none}
 #tabs{display:flex;height:3.1rem;border-bottom:.2rem solid var(--k);font-size:1.45rem}
 .tab{display:flex;align-items:center;gap:.8rem;padding:0 1.6rem;text-decoration:none;border-right:.2rem solid var(--k)}
 .tab img{width:2rem}.tab.on{background:var(--p);color:var(--on)}.tab.off{opacity:.35}
+@media not all and (max-width:720px){#rnd{margin-left:auto;border-left:.2rem solid var(--k);border-right:0}html.rndl #rnd{margin-left:0;border-left:0;border-right:.2rem solid var(--k)}}
 #body{display:flex}
 #main{flex:1;min-width:0;padding:4rem 2.7rem 4rem}
 #sb{width:3.2rem;border-left:.2rem solid var(--k);display:flex;flex-direction:column}
@@ -458,6 +459,7 @@ const DEFAULTS = {
   LATEST_COUNT_ON: true,
   LATEST_SORT_DEFAULT: 'new',
   RANDOM_TAB_ON: true,
+  RANDOM_TAB_RIGHT: true,
   THEME: 'classic',
   WALL_PIXEL: 2,
   DESC: '「オリジナルキャラクターミリしら企画」では、\nみなさんの自作キャラクターを題材に，みんなで「こいつこういうキャラなんじゃね？」「なんかこいつこういう名前っぽくね？」「俺，中学の頃こいつとこんな出会いしてた気がするんだよな？？」「こいつ絶対こんな過去あってほしいよな！！」など\nある事ない事書いて楽しむ創作者同好会の企画となっています！みなさんの投稿をお待ちしています！',
@@ -465,7 +467,7 @@ const DEFAULTS = {
 const SET = Object.assign({}, DEFAULTS, window.SETTINGS || {});
 // 'right ' のような、末尾の空白・全角文字・大文字が混ざった書き間違いでも、読み取れるようにそろえる（選択式の項目だけ）
 ['ICON_BTN', 'COUNTER_KIND', 'LOADING_ALIGN', 'EMPTY_BTN_POS', 'LIST_BTN_SIDE'].forEach(k => { if (typeof SET[k] === 'string') SET[k] = SET[k].normalize('NFKC').trim().toLowerCase(); });
-const { API, FORM_ANSWER, FORM_JOIN, MAX_CHARS, EXTRA_ROWS, SOUND_ON, SOUND_VOL, SCAN_ON, SCAN_THICK, SCAN_GAP, SCAN_SPEED, SCAN_OPACITY, SCAN_PULSE, SCAN_MOBILE, SCAN_FRONT, HERO_SCAN_ON, HERO_SCAN_OPACITY, CREATOR_ARROWS, ICON_BTN, COUNTER_ON, COUNTER_KIND, COUNTER_TEXT, NAME_BREAK_AFTER, NAME_BREAK_BEFORE, SCROLL_THUMB, WIN_MARGIN, CARD_TITLE_ON, CARD_TITLE_SIZE, CARD_TITLE_TOP, CARD_TITLE_BOTTOM, CARD_TITLE_LEFT, CREATOR_GAP, LOADING_ALIGN, SHOW_EMPTY_TEASER, EMPTY_BTN_POS, HIDE_LIST_BTN, LIST_BTN_SIDE, NAV_BTN_ON, NAV_HIDE_FROM_LATEST, SETTINGS_BTN_ON, TOP_POST_BTN_ON, THEME, WALL_PIXEL, DESC, HIDE_FRAME_BOTTOM_SP, TITLE_TOP, TITLE_CREATOR, TITLE_CHARACTER, TITLE_LATEST, TITLE_IMAGE, PICK_ON, PICK_LABEL, LATEST_SORT_ON, LATEST_COUNT_ON, LATEST_SORT_DEFAULT, RANDOM_TAB_ON } = SET;
+const { API, FORM_ANSWER, FORM_JOIN, MAX_CHARS, EXTRA_ROWS, SOUND_ON, SOUND_VOL, SCAN_ON, SCAN_THICK, SCAN_GAP, SCAN_SPEED, SCAN_OPACITY, SCAN_PULSE, SCAN_MOBILE, SCAN_FRONT, HERO_SCAN_ON, HERO_SCAN_OPACITY, CREATOR_ARROWS, ICON_BTN, COUNTER_ON, COUNTER_KIND, COUNTER_TEXT, NAME_BREAK_AFTER, NAME_BREAK_BEFORE, SCROLL_THUMB, WIN_MARGIN, CARD_TITLE_ON, CARD_TITLE_SIZE, CARD_TITLE_TOP, CARD_TITLE_BOTTOM, CARD_TITLE_LEFT, CREATOR_GAP, LOADING_ALIGN, SHOW_EMPTY_TEASER, EMPTY_BTN_POS, HIDE_LIST_BTN, LIST_BTN_SIDE, NAV_BTN_ON, NAV_HIDE_FROM_LATEST, SETTINGS_BTN_ON, TOP_POST_BTN_ON, THEME, WALL_PIXEL, DESC, HIDE_FRAME_BOTTOM_SP, TITLE_TOP, TITLE_CREATOR, TITLE_CHARACTER, TITLE_LATEST, TITLE_IMAGE, PICK_ON, PICK_LABEL, LATEST_SORT_ON, LATEST_COUNT_ON, LATEST_SORT_DEFAULT, RANDOM_TAB_ON, RANDOM_TAB_RIGHT } = SET;
 if (!(HIDE_FRAME_BOTTOM_SP === false || String(HIDE_FRAME_BOTTOM_SP).trim().toLowerCase() === 'false')) document.documentElement.classList.add('nofb');
 
 const { I, applyIcons } = window.__TH;
@@ -475,6 +477,7 @@ const mainEl = $('main');
 $('join').href = FORM_JOIN;
 // 「おまかせ表示」タブ：全キャラクターの中から、キャラクター個別ページへランダムに飛ぶ（いま見ているキャラは除く。キャラが1人だけのときはそのキャラ）
 if (RANDOM_TAB_ON === false || String(RANDOM_TAB_ON).trim().toLowerCase() === 'false') $('rnd').remove();
+if (RANDOM_TAB_RIGHT === false || String(RANDOM_TAB_RIGHT).trim().toLowerCase() === 'false') document.documentElement.classList.add('rndl'); // false：PCでも「参加させる」の右隣に置く
 async function randomTarget() {
   const cs = await apiC('creators');
   const here = (location.hash.match(/^#\/[ci]\/(\d+-\d+)$/) || [])[1];
