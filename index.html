@@ -12,7 +12,7 @@
 :root{--p:#ff1a8b;--pt:#ff1a8b;--k:#202124;--kp:#202124;--w:#fff;--on:#fff;--g1:#d8daeb;--g2:#b7b9c7;--g3:#adadad;--g4:#c9cad1;--g5:#808080;--g6:#eef0fa;--bg:#ff1a8b;--wt:#fff;--lt:#202124;--hf:#fff;--hbg:#6b7a8a;--hov:rgba(0,0,0,.4);--pov:rgba(255,255,255,.8);--scn:#fff;--bz:#202124;--sh:#202124;--wts:none;--jp:"vdl-v7marugothic","VDL V7 Marugothic",sans-serif;--en:"address-sans-pro-condensed","Arial Narrow",sans-serif;
 --lg:"vdl-logojrblack",sans-serif;--dot:"ab-megadot9",sans-serif;--dt:"dottonoji",sans-serif;
 --c:repeating-conic-gradient(var(--p) 0 25%,var(--w) 0 50%) 0 0/.8rem .8rem}
-#wall{display:none;position:fixed;inset:0;z-index:-2;pointer-events:none;background-image:var(--bgi,none);background-size:var(--bgs,auto);image-rendering:pixelated}
+:root{--mw:linear-gradient(transparent,transparent);--mbm:normal;--ma:1}html.bm{--mw:linear-gradient(rgba(255,255,255,var(--ma)),rgba(255,255,255,var(--ma)));--mbm:color}html.bm #main{background-color:var(--w)}html.bm .hero{background-color:var(--hbg)}#wall{display:none;position:fixed;inset:0;z-index:-2;pointer-events:none;background-image:var(--bgi,none);background-size:var(--bgs,auto);image-rendering:pixelated}
 [data-wall] #wall{display:block}
 html{font-size:clamp(6px,calc(100vw/144),16px)}
 *{box-sizing:border-box}
@@ -42,7 +42,7 @@ body.lg #cnt{display:none}
 .tab img{width:2rem}.tab.on{background:var(--p);color:var(--on)}.tab.off{opacity:.35}
 @media not all and (max-width:720px){#rnd{margin-left:auto;border-left:.2rem solid var(--k);border-right:0}html.rndl #rnd{margin-left:0;border-left:0;border-right:.2rem solid var(--k)}}
 #body{display:flex}
-#main{flex:1;min-width:0;padding:4rem 2.7rem 4rem}
+#main{flex:1;min-width:0;padding:4rem 2.7rem 4rem;background-blend-mode:normal,var(--mbm),normal}
 #sb{width:3.2rem;border-left:.2rem solid var(--k);display:flex;flex-direction:column}
 .ar{height:3.2rem;border-bottom:.2rem solid var(--k);display:flex;align-items:center;justify-content:center;flex:none}
 .ar img{width:1.6rem}.aup img{transform:rotate(90deg)}.dw img{transform:rotate(-90deg)}
@@ -85,7 +85,7 @@ h2{font-size:2.2rem;margin:0 0 1.5rem}
 .post{display:block;width:46rem;max-width:100%;padding:1.2rem 1.6rem;text-align:left}
 .pt{display:block;font:900 3.2rem/1.2 var(--lg)}.pt+small{display:block;font:1rem/1.5 var(--dot);white-space:normal}
 #main.full{padding:0}
-.hero{position:relative;height:25rem;background-size:cover;background-position:center;color:var(--hf);text-align:center;padding-top:2.5rem}
+.hero{position:relative;height:25rem;background-size:cover;background-position:center;background-blend-mode:normal,var(--mbm),normal;color:var(--hf);text-align:center;padding-top:2.5rem}
 .hk{font:900 6rem/1.1 var(--lg);margin:4rem 0 .6rem}
 .hero p{font:1.35rem/1.9 var(--dot);margin:0}
 .back{position:absolute;left:6.5rem;bottom:-2.2rem;font-size:1.2rem;padding:.7rem 2rem}
@@ -195,7 +195,7 @@ body.lg #lgn{display:flex;position:fixed;inset:0;flex-direction:column;align-ite
 .lt{display:flex;justify-content:space-between;align-items:flex-start;gap:2rem;margin-bottom:4rem}
 .lt .b{text-decoration:none}.pst{padding:1rem 2.2rem}.pst .pt{font-size:3.4rem}
 .ph.s{aspect-ratio:1/1}
-.lc{position:relative;z-index:1;display:grid;grid-template-columns:30rem 1fr;gap:3rem;padding:3.2rem 3rem;border:.25rem solid var(--k);border-radius:2.4rem;background-size:cover;background-position:center;background-color:var(--g6)}
+.lc{position:relative;z-index:1;display:grid;grid-template-columns:30rem 1fr;gap:3rem;padding:3.2rem 3rem;border:.25rem solid var(--k);border-radius:2.4rem;background-size:cover;background-position:center;background-color:var(--g6);background-blend-mode:normal,var(--mbm),normal}
 .lx{min-width:0}.lr{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}.lr .lb{margin-top:0;align-self:flex-end}
 .lh{text-align:right;margin-left:auto;font:1.5rem var(--dot)}.lh>span{display:block}.lh i{font-style:normal;color:var(--pt)}.ld{font:1.3rem var(--dt);color:var(--g5)}
 .c1,.c2,.c4{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}.c1{-webkit-line-clamp:1}.c2{-webkit-line-clamp:2}.c4{-webkit-line-clamp:4}
@@ -271,6 +271,7 @@ body.lg #lgn{font-size:1.7rem}#lgn input{height:5rem;font-size:2rem}#pb{width:7r
 }
 </style>
 <script src="settings.js"></script>
+<script src="demo.js"></script>
 <script>
 // ===== 色のテーマ（先に読み込んで、表示が始まる前に色を決めます） =====
 // 色の値は settings.js ではなく、ここ（THEMES）に書かれています。テーマの選択は settings.js の THEME で行います。
@@ -327,6 +328,11 @@ const ls = {
   set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
   del: k => { try { localStorage.removeItem(k); } catch (e) {} }
 };
+// 背景のイラストを白黒にしてから色を重ねるテーマ（settings.js の BG_MONO_THEMES。名前・テーマ名・番号をカンマで区切って並べる。空なら全テーマで無効）と、その白の濃さ（BG_MONO_AMOUNT：0〜100）
+const strictPick = v => { const n = norm(v); if (!n) return null; if (/^[0-9]+$/.test(n)) return ORDER[+n - 1] || null; return ORDER.find(k => norm(k) === n || norm(THEMES[k].name) === n) || null; };
+const BMR = S0.BG_MONO_THEMES === undefined ? 'mono, mac, gb' : S0.BG_MONO_THEMES;
+const BM = new Set((Array.isArray(BMR) ? BMR : String(BMR == null || BMR === false ? '' : BMR).split(/[,、，;；\n]+/)).map(x => String(x).trim()).filter(Boolean).map(x => { const k = strictPick(x); if (!k) { try { console.warn('[BG_MONO_THEMES] 「' + x + '」というテーマは見つかりません'); } catch (e) {} } return k; }).filter(Boolean));
+const BMA = (() => { const v = S0.BG_MONO_AMOUNT, n = (v === undefined || v === null || String(v).trim() === '') ? 100 : Number(v); return isFinite(n) ? Math.min(100, Math.max(0, n)) / 100 : 1; })();
 let TOK = THEMES.classic, KEY = 'classic';
 const apply = key => {
   key = pick(key);
@@ -349,6 +355,7 @@ const apply = key => {
   st.setProperty('--bgi', img); st.setProperty('--bgs', size);
   if (img !== 'none') document.documentElement.setAttribute('data-wall', ''); else document.documentElement.removeAttribute('data-wall');
   document.documentElement.dataset.theme = key;
+  document.documentElement.classList.toggle('bm', BM.has(key)); st.setProperty('--ma', BMA);
   return key;
 };
 // アイコン：name と色の名前（TOK のキー）から、その色のSVG画像（data URI）を作る
@@ -467,14 +474,34 @@ const DEFAULTS = {
   DEMO_ANSWERS: 150,
   DEMO_DELAY: 700,
   DEMO_COUNTER: 1234,
+  DEMO_SEED: 20261225,
+  DEMO_NAME_ID: true,
+  DEMO_CREDIT_PERCENT: 30,
+  DEMO_PICK_ON: false,
+  DEMO_REAL: '',
+  DEMO_REAL_NICK: true,
+  DEMO_REAL_ICON: true,
+  DEMO_REAL_OVERVIEW: true,
+  DEMO_REAL_CREDIT: false,
+  DEMO_CREATOR_NICKS: '',
+  DEMO_CHAR_NAMES: '',
+  DEMO_CHAR_LINES: '',
+  DEMO_CHAR_DESCS: '',
+  DEMO_CREDITS: '',
+  DEMO_ANSWER_NICKS: '',
+  DEMO_ANSWER_NAMES: '',
+  DEMO_ANSWER_LINES: '',
+  DEMO_ANSWER_DESCS: '',
   THEME: 'classic',
   WALL_PIXEL: 2,
   DESC: '「オリジナルキャラクターミリしら企画」では、\nみなさんの自作キャラクターを題材に，みんなで「こいつこういうキャラなんじゃね？」「なんかこいつこういう名前っぽくね？」「俺，中学の頃こいつとこんな出会いしてた気がするんだよな？？」「こいつ絶対こんな過去あってほしいよな！！」など\nある事ない事書いて楽しむ創作者同好会の企画となっています！みなさんの投稿をお待ちしています！',
 };
 const SET = Object.assign({}, DEFAULTS, window.SETTINGS || {});
+// demo.js の DEMO_ で始まる設定は、settings.js に同じ名前があっても demo.js のほうを優先する（demo.js が無ければ、settings.js の DEMO_ もそのまま使える）
+{ const DS = window.DEMO_SETTINGS || {}; Object.keys(DS).forEach(k => { if (/^DEMO_/.test(k) && DS[k] !== undefined) SET[k] = DS[k]; }); }
 // 'right ' のような、末尾の空白・全角文字・大文字が混ざった書き間違いでも、読み取れるようにそろえる（選択式の項目だけ）
 ['ICON_BTN', 'COUNTER_KIND', 'LOADING_ALIGN', 'EMPTY_BTN_POS', 'LIST_BTN_SIDE'].forEach(k => { if (typeof SET[k] === 'string') SET[k] = SET[k].normalize('NFKC').trim().toLowerCase(); });
-const { API, FORM_ANSWER, FORM_JOIN, MAX_CHARS, EXTRA_ROWS, SOUND_ON, SOUND_VOL, SCAN_ON, SCAN_THICK, SCAN_GAP, SCAN_SPEED, SCAN_OPACITY, SCAN_PULSE, SCAN_MOBILE, SCAN_FRONT, HERO_SCAN_ON, HERO_SCAN_OPACITY, CREATOR_ARROWS, ICON_BTN, COUNTER_ON, COUNTER_KIND, COUNTER_TEXT, NAME_BREAK_AFTER, NAME_BREAK_BEFORE, SCROLL_THUMB, WIN_MARGIN, CARD_TITLE_ON, CARD_TITLE_SIZE, CARD_TITLE_TOP, CARD_TITLE_BOTTOM, CARD_TITLE_LEFT, CREATOR_GAP, LOADING_ALIGN, SHOW_EMPTY_TEASER, EMPTY_BTN_POS, HIDE_LIST_BTN, LIST_BTN_SIDE, NAV_BTN_ON, NAV_HIDE_FROM_LATEST, SETTINGS_BTN_ON, TOP_POST_BTN_ON, THEME, WALL_PIXEL, DESC, HIDE_FRAME_BOTTOM_SP, TITLE_TOP, TITLE_CREATOR, TITLE_CHARACTER, TITLE_LATEST, TITLE_IMAGE, PICK_ON, PICK_LABEL, LATEST_SORT_ON, LATEST_COUNT_ON, LATEST_SORT_DEFAULT, RANDOM_TAB_ON, RANDOM_TAB_RIGHT, DEMO_MODE, DEMO_CREATORS, DEMO_CHARS_MAX, DEMO_ANSWERS, DEMO_DELAY, DEMO_COUNTER } = SET;
+const { API, FORM_ANSWER, FORM_JOIN, MAX_CHARS, EXTRA_ROWS, SOUND_ON, SOUND_VOL, SCAN_ON, SCAN_THICK, SCAN_GAP, SCAN_SPEED, SCAN_OPACITY, SCAN_PULSE, SCAN_MOBILE, SCAN_FRONT, HERO_SCAN_ON, HERO_SCAN_OPACITY, CREATOR_ARROWS, ICON_BTN, COUNTER_ON, COUNTER_KIND, COUNTER_TEXT, NAME_BREAK_AFTER, NAME_BREAK_BEFORE, SCROLL_THUMB, WIN_MARGIN, CARD_TITLE_ON, CARD_TITLE_SIZE, CARD_TITLE_TOP, CARD_TITLE_BOTTOM, CARD_TITLE_LEFT, CREATOR_GAP, LOADING_ALIGN, SHOW_EMPTY_TEASER, EMPTY_BTN_POS, HIDE_LIST_BTN, LIST_BTN_SIDE, NAV_BTN_ON, NAV_HIDE_FROM_LATEST, SETTINGS_BTN_ON, TOP_POST_BTN_ON, THEME, WALL_PIXEL, DESC, HIDE_FRAME_BOTTOM_SP, TITLE_TOP, TITLE_CREATOR, TITLE_CHARACTER, TITLE_LATEST, TITLE_IMAGE, PICK_ON, PICK_LABEL, LATEST_SORT_ON, LATEST_COUNT_ON, LATEST_SORT_DEFAULT, RANDOM_TAB_ON, RANDOM_TAB_RIGHT, DEMO_MODE, DEMO_CREATORS, DEMO_CHARS_MAX, DEMO_ANSWERS, DEMO_DELAY, DEMO_COUNTER, DEMO_SEED, DEMO_NAME_ID, DEMO_CREDIT_PERCENT, DEMO_PICK_ON, DEMO_REAL, DEMO_REAL_NICK, DEMO_REAL_ICON, DEMO_REAL_OVERVIEW, DEMO_REAL_CREDIT, DEMO_CREATOR_NICKS, DEMO_CHAR_NAMES, DEMO_CHAR_LINES, DEMO_CHAR_DESCS, DEMO_CREDITS, DEMO_ANSWER_NICKS, DEMO_ANSWER_NAMES, DEMO_ANSWER_LINES, DEMO_ANSWER_DESCS } = SET;
 if (!(HIDE_FRAME_BOTTOM_SP === false || String(HIDE_FRAME_BOTTOM_SP).trim().toLowerCase() === 'false')) document.documentElement.classList.add('nofb');
 
 const { I, applyIcons } = window.__TH;
@@ -554,45 +581,131 @@ function runBar() {
 }
 const view = (h, full) => { mainEl.classList.toggle('full', !!full); mainEl.style.backgroundImage = ''; mainEl.innerHTML = h; requestAnimationFrame(sync); };
 
-// 撮影用モードの、仮のデータ（毎回同じ内容。灰色の画像と、仮の文章だけ）
-let demoDB = null;
+// 撮影用モードの、仮のデータ（毎回同じ内容。灰色の画像と、仮の文章だけ。DEMO_REAL を書いたときだけ、その創作者のニックネーム・アイコン・名前などを実際のサイトから借りる）
+let demoDB = null, demoReal = null, demoRealP = null, loginHook = null;
+const demoNum = (v, d, lo, hi) => { if (v === '' || v == null) return d; v = Math.floor(Number(v)); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+const demoBool = (v, d) => { if (v === true || v === false) return v; const t = String(v == null ? '' : v).trim().toLowerCase(); return t === 'true' ? true : t === 'false' ? false : d; };
+// 「1行に1つ」で書かれた文章を配列にする（配列で書いてもOK。空行・前後の空白は無視。1つも無ければ d を使う）
+const demoLines = (v, d) => { const a = (Array.isArray(v) ? v : String(v == null ? '' : v).split(/\r?\n/)).map(x => String(x == null ? '' : x).trim()).filter(Boolean); return a.length ? a : d; };
+const demoWarn = m => { try { console.warn('[撮影用モード] ' + m); } catch (e) {} };
+const DEMO_NC = demoNum(DEMO_CREATORS, 12, 1, 100);
+// DEMO_REAL：「3=5」のように、ダミーの3番目を、実際のサイトの5番目の創作者に差し替える（1行に1組。複数OK）。→ [[3, 5], ...]
+const DEMO_PAIRS = (() => {
+  const v = DEMO_REAL, mp = new Map();
+  const items = Array.isArray(v) ? v.map(x => Array.isArray(x) ? x.join('=') : String(x)) : v && typeof v === 'object' ? Object.keys(v).map(k => k + '=' + v[k]) : String(v == null ? '' : v).split(/[\r\n,;、，；]+/);
+  items.forEach(t => {
+    if (!String(t).trim()) return;
+    const m = String(t).normalize('NFKC').match(/(\d+)\D+(\d+)/);
+    if (!m) { if (DEMO) demoWarn('DEMO_REAL の「' + t + '」は読み取れませんでした（「3=5」のように書いてください）'); return; }
+    const a = +m[1], b = +m[2];
+    if (a < 1 || b < 1) { if (DEMO) demoWarn('DEMO_REAL の「' + t + '」は、1以上の番号で書いてください'); return; }
+    if (a > DEMO_NC) { if (DEMO) demoWarn('DEMO_REAL の「' + t + '」は、ダミーの創作者が ' + DEMO_NC + ' 人までなので使いません（DEMO_CREATORS を増やしてください）'); return; }
+    mp.set(a, b); // 同じダミー番号を2回書いたときは、あとに書いたほうを使う
+  });
+  return [...mp];
+})();
+// 実際のサイトに1回だけ聞きに行く（キャッシュ・ブラウザの保存には一切使わない）
+async function demoGet(action, pwd, n, k) {
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null, to = setTimeout(() => { if (ctl) ctl.abort(); }, 20000);
+  try {
+    const r = await fetch(API + '?action=' + action + '&n=' + encodeURIComponent(n || '') + '&k=' + encodeURIComponent(k || '') + '&pw=' + encodeURIComponent(pwd), ctl ? { signal: ctl.signal } : undefined);
+    return await r.json();
+  } finally { clearTimeout(to); }
+}
+async function demoRealLoad() {
+  let pwd = '', first = true, list = null;
+  try { pwd = localStorage.getItem('pw') || ''; } catch (e) {}
+  try { console.info('[撮影用モード] DEMO_REAL が書かれているので、実際のサイトから、指定の創作者のデータだけを読み込みます'); } catch (e) {}
+  for (;;) {
+    if (!pwd) { // パスワードが無い・違うときは、いつもの入力画面を出す（空のまま送信すると、ダミーだけで表示）
+      pwd = await new Promise(res => { loginHook = res; login(first ? '実際の創作者を混ぜるため、パスワードが必要です（空のまま送信すると、ダミーだけで表示します）' : 'パスワードが違います（空のまま送信すると、ダミーだけで表示します）'); });
+      first = false;
+      if (pwd === '') return;
+    }
+    let r;
+    try { r = await demoGet('creators', pwd); } catch (e) { demoWarn('実際のサイトにつながらなかったため、ダミーのまま表示します'); return; }
+    if (r && r.error === 'pw') { try { localStorage.removeItem('pw'); } catch (e) {} pwd = ''; continue; }
+    if (!Array.isArray(r)) { demoWarn('実際のサイトから一覧を読み込めなかったため、ダミーのまま表示します'); return; }
+    list = r; try { localStorage.setItem('pw', pwd); } catch (e) {}
+    break;
+  }
+  const real = new Map();
+  await Promise.all(DEMO_PAIRS.map(async ([dn, rn]) => {
+    const c = list.find(x => String(x.n) === String(rn));
+    if (!c) { demoWarn('実際のサイトに ' + rn + ' 番の創作者が見つからないため、ダミーの ' + dn + ' 番はそのままです'); return; }
+    const chars = await Promise.all((c.chars || []).map(async ch => {
+      let rv = {};
+      try { const x = await demoGet('reveal', pwd, rn, ch.k); if (x && !x.error) rv = x; else demoWarn(rn + '-' + ch.k + ' の名前・説明を読み込めませんでした'); } catch (e) { demoWarn(rn + '-' + ch.k + ' の名前・説明を読み込めませんでした'); }
+      return { k: ch.k, cr: ch.cr, name: rv.name || '', line: rv.line || '', desc: rv.desc || '' };
+    }));
+    real.set(dn, { nick: c.nick, icon: c.icon || '', chars });
+  }));
+  demoReal = real;
+}
+// 最初のデータを作る前に1回だけ呼ぶ。DEMO_REAL が空なら何もしない（通信ゼロ）
+function demoReady() {
+  if (!DEMO_PAIRS.length) return Promise.resolve();
+  return demoRealP || (demoRealP = demoRealLoad().catch(e => demoWarn('実際のサイトからの読み込みに失敗したため、ダミーのまま表示します')).then(() => { document.body.classList.remove('lg'); }));
+}
 function demoData() {
   if (demoDB) return demoDB;
-  let sd = 20261225;
+  let sd = demoNum(DEMO_SEED, 20261225, -2147483648, 4294967295);
   const rnd = () => { sd = (sd + 0x6D2B79F5) | 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const ri = n => Math.floor(rnd() * n);
-  const num = (v, d, lo, hi) => { v = Math.floor(Number(v)); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
-  const NC = num(DEMO_CREATORS, 12, 1, 100), CM = num(DEMO_CHARS_MAX, 5, 1, 10), NA = num(DEMO_ANSWERS, 150, 0, 3000), NP = 25;
+  const NC = DEMO_NC, CM = demoNum(DEMO_CHARS_MAX, 5, 1, 10), NA = demoNum(DEMO_ANSWERS, 150, 0, 3000), CRP = demoNum(DEMO_CREDIT_PERCENT, 30, 0, 100) / 100;
   const GRAY = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="#c9cad1"/></svg>');
-  // ↓ 仮の文章（長さをいろいろ混ぜてあります）
-  const NAMES = ['サンプルキャラ', 'キャラクター名', 'ダミーキャラクター', 'サンプルキャラクターの長い名前'];
-  const OLINE = ['ここにキャラクターを一言で表した文章が入ります。', 'ここに代表的な台詞か、キャラクターを一行で表した文章が入ります（サンプル）。', 'ダミーの一行説明です。', '一行説明がとても長い場合の見え方を確認するためのダミーの文章で、文字数が多くなったときの折り返しの様子が分かります。'];
-  const ODESC = ['ここにキャラクターの詳細な説明文が入ります。', '性格や口調、好きなものなど、自由に書ける欄のサンプルです。', 'これは撮影用のダミーテキストで、実際の企画の内容とは関係ありません。', '詳細説明が長くなった場合の表示を確認するための文章です。文字数が増えても、枠の中に収まるように表示されます。'];
-  const CR = ['クレジット表記のサンプル', 'イラスト：サンプルさん'];
-  const AN = ['回答のサンプル名', 'ここに予想した名前が入ります', 'サンプルの予想名', 'ダミーの名前', '予想した名前が長い場合のサンプルです'];
-  const AL = ['こいつはきっとこんなやつ、の一言サンプルです', 'ここに一行で書いた予想が入ります', '短い回答サンプル', '一言回答が長くなった場合の見え方を確認するための、ダミーの文章です。折り返しの様子も分かります。'];
-  const AD = ['ここに詳細の予想が入ります。性格や口調、好きなものなどを自由に書ける欄のサンプルです。', 'ダミーの詳細回答です。', '詳細の回答が長くなった場合の表示を確認するための文章です。これは撮影用のダミーテキストで、実際の回答とは関係ありません。文字数が増えても枠の中に収まるように表示されます。'];
+  // ↓ 仮の文章。demo.js に書かれていればそちらを使い、無ければここにある文章を使います（長さをいろいろ混ぜてあります）
+  const NAMES = demoLines(DEMO_CHAR_NAMES, ['サンプルキャラ', 'キャラクター名', 'ダミーキャラクター', 'サンプルキャラクターの長い名前']);
+  const OLINE = demoLines(DEMO_CHAR_LINES, ['ここにキャラクターを一言で表した文章が入ります。', 'ここに代表的な台詞か、キャラクターを一行で表した文章が入ります（サンプル）。', 'ダミーの一行説明です。', '一行説明がとても長い場合の見え方を確認するためのダミーの文章で、文字数が多くなったときの折り返しの様子が分かります。']);
+  const ODESC = demoLines(DEMO_CHAR_DESCS, ['ここにキャラクターの詳細な説明文が入ります。', '性格や口調、好きなものなど、自由に書ける欄のサンプルです。', 'ここにキャラクターの詳細な説明文が入ります。性格や口調、好きなものなど、自由に書ける欄のサンプルです。', 'ここにキャラクターの詳細な説明文が入ります。性格や口調、好きなものなど、自由に書ける欄のサンプルです。これは撮影用のダミーテキストで、実際の企画の内容とは関係ありません。', 'ここにキャラクターの詳細な説明文が入ります。性格や口調、好きなものなど、自由に書ける欄のサンプルです。これは撮影用のダミーテキストで、実際の企画の内容とは関係ありません。詳細説明が長くなった場合の表示を確認するための文章です。文字数が増えても、枠の中に収まるように表示されます。']);
+  const CR = demoLines(DEMO_CREDITS, ['クレジット表記のサンプル', 'イラスト：サンプルさん']);
+  const CN = demoLines(DEMO_CREATOR_NICKS, null);
+  const AK = demoLines(DEMO_ANSWER_NICKS, Array.from({ length: 25 }, (_, i) => '回答者サンプル' + (i + 1)));
+  const AN = demoLines(DEMO_ANSWER_NAMES, ['回答のサンプル名', 'ここに予想した名前が入ります', 'サンプルの予想名', 'ダミーの名前', '予想した名前が長い場合のサンプルです']);
+  const AL = demoLines(DEMO_ANSWER_LINES, ['こいつはきっとこんなやつ、の一言サンプルです', 'ここに一行で書いた予想が入ります', '短い回答サンプル', '一言回答が長くなった場合の見え方を確認するための、ダミーの文章です。折り返しの様子も分かります。']);
+  const AD = demoLines(DEMO_ANSWER_DESCS, ['ここに詳細の予想が入ります。性格や口調、好きなものなどを自由に書ける欄のサンプルです。', 'ダミーの詳細回答です。', '詳細の回答が長くなった場合の表示を確認するための文章です。これは撮影用のダミーテキストで、実際の回答とは関係ありません。文字数が増えても枠の中に収まるように表示されます。']);
+  const ID = demoBool(DEMO_NAME_ID, true), OV = { nick: demoBool(DEMO_REAL_NICK, true), icon: demoBool(DEMO_REAL_ICON, true), text: demoBool(DEMO_REAL_OVERVIEW, true), cr: demoBool(DEMO_REAL_CREDIT, false) };
+  // 創作者のニックネーム：リストの上から順に使い、足りなくなったら最初から使い回して、後ろに回数（2, 3…）を付ける
+  const nickOf = n => !CN ? '創作者サンプル' + n : n <= CN.length ? CN[n - 1] : CN[(n - 1) % CN.length] + (Math.floor((n - 1) / CN.length) + 1);
   const creators = [], off = {};
+  const mkText = (id, used, full) => { // 名前・一言・説明（同じ創作者の中では、リストが足りるかぎり同じ名前を使わない）
+    let nm, t = 0; do { nm = NAMES[ri(NAMES.length)]; } while (used.has(nm) && NAMES.length > used.size && ++t < 50); used.add(nm);
+    return { name: nm + (ID ? id : ''), line: full || rnd() < 0.5 ? OLINE[ri(OLINE.length)] : '', desc: full || rnd() < 0.5 ? ODESC[ri(ODESC.length)] : '' };
+  };
   for (let n = 1; n <= NC; n++) {
-    const cnt = n === 1 ? CM : n === 2 ? 1 : 1 + ri(CM), chars = [];
+    const cnt = n === 1 ? CM : n === 2 ? 1 : 1 + ri(CM), chars = [], used = new Set();
     for (let k = 1; k <= cnt; k++) {
       const id = n + '-' + k, full = rnd() < 0.85;
-      chars.push({ k, img: GRAY, d: 0, cr: rnd() < 0.3 ? CR[ri(CR.length)] : undefined });
-      off[id] = { name: NAMES[(n + k) % NAMES.length] + id, line: full || rnd() < 0.5 ? OLINE[ri(OLINE.length)] : '', desc: full || rnd() < 0.5 ? ODESC.slice(0, 1 + ri(ODESC.length)).join('') : '' };
+      chars.push({ k, img: GRAY, d: 0, cr: rnd() < CRP ? CR[ri(CR.length)] : undefined });
+      off[id] = mkText(id, used, full);
     }
-    creators.push({ n: String(n), nick: '創作者サンプル' + n, icon: '', chars });
+    creators.push({ n: String(n), nick: nickOf(n), icon: '', chars });
   }
+  // 実際の創作者を混ぜる（DEMO_REAL）：ニックネーム・アイコン・名前/一言/説明だけ借りる。画像は灰色のまま。回答はダミー
+  if (demoReal) demoReal.forEach((rc, dn) => {
+    const c = creators.find(x => x.n === String(dn)); if (!c) return;
+    c.chars.forEach(ch => { delete off[c.n + '-' + ch.k]; });
+    const used = new Set();
+    if (OV.nick && rc.nick) c.nick = rc.nick;
+    c.icon = OV.icon ? rc.icon : '';
+    c.chars = rc.chars.map(ch => {
+      const id = c.n + '-' + ch.k;
+      off[id] = OV.text ? { name: ch.name, line: ch.line, desc: ch.desc } : mkText(id, used, true);
+      return { k: ch.k, img: GRAY, d: 0, cr: OV.cr && ch.cr ? ch.cr : undefined };
+    });
+  });
   const keys = []; creators.forEach(c => c.chars.forEach(ch => keys.push({ n: c.n, k: ch.k, w: 0.2 + rnd() * rnd() * 3 })));
-  const tw = keys.reduce((a, x) => a + x.w, 0), now = Date.now(), ans = [];
-  for (let i = 0; i < NA; i++) {
+  const tw = keys.reduce((a, x) => a + x.w, 0) || 1, now = Date.now(), ans = [];
+  for (let i = 0; keys.length && i < NA; i++) {
     let r = rnd() * tw, kk = keys[keys.length - 1];
     for (const x of keys) { r -= x.w; if (r <= 0) { kk = x; break; } }
     const f = [rnd() < 0.9, rnd() < 0.7, rnd() < 0.55]; if (!f.some(Boolean)) f[0] = true;
-    ans.push({ n: kk.n, k: kk.k, nick: '回答者サンプル' + (1 + ri(NP)), name: f[0] ? AN[ri(AN.length)] : '', line: f[1] ? AL[ri(AL.length)] : '', desc: f[2] ? AD[ri(AD.length)] : '', t: now - Math.floor((i * 41 + rnd() * 30) * 60000) }); // 新しい順
+    ans.push({ n: kk.n, k: kk.k, nick: AK[ri(AK.length)], name: f[0] ? AN[ri(AN.length)] : '', line: f[1] ? AL[ri(AL.length)] : '', desc: f[2] ? AD[ri(AD.length)] : '', t: now - Math.floor((i * 41 + rnd() * 30) * 60000) }); // 新しい順
   }
   return demoDB = { GRAY, creators, off, ans };
 }
 async function demoApi(action, n, k) {
+  await demoReady(); // DEMO_REAL があるときだけ、ここで実際のサイトからの読み込み（パスワード入力）を待つ
   const D = demoData();
   await new Promise(r => setTimeout(r, Math.max(0, Number(DEMO_DELAY) || 0))); // 読み込み中の表示を撮れるように、少しだけ待つ
   const strip = a => ({ nick: a.nick, name: a.name, line: a.line, desc: a.desc, t: a.t });
@@ -609,9 +722,9 @@ async function demoApi(action, n, k) {
       return { k: ch.k, picks: all.slice(0, 12).map(a => ({ nick: a.nick, name: cut(a.name), line: cut(a.line), desc: cut(a.desc), t: a.t })) };
     }) : [];
   }
-  if (action === 'pick') {
-    const MS = 30 * 60000, t0 = Date.now(), slot = Math.floor(t0 / MS), a = D.ans.length ? D.ans[Math.abs(Math.imul(slot, 0x9E3779B1) ^ 0x5bd1e995) % D.ans.length] : null;
-    return { slot, now: t0, until: (slot + 1) * MS, min: 30, a: a ? Object.assign({ n: a.n, k: a.k, img: D.GRAY, d: 0 }, strip(a)) : null };
+  if (action === 'pick') { // 撮影用は切り替えず、いつも同じ1件（名前・一言・詳細がそろった最初の回答）
+    const t0 = Date.now(), a = D.ans.find(x => x.name && x.line && x.desc) || D.ans[0] || null;
+    return { slot: 0, now: t0, until: t0 + 3600000, min: 30, a: a ? Object.assign({ n: a.n, k: a.k, img: D.GRAY, d: 0 }, strip(a)) : null };
   }
   return { error: 'bad' };
 }
@@ -659,7 +772,7 @@ function login(msg) {
   clearInterval(timer);
   document.body.classList.add('lg');
   $('lgn').innerHTML = `<p>参加用パスワードの入力をお願いします</p><input id="pi" type="password" autocomplete="off"><p class="err">${esc(msg || '')}</p><a class="b na" id="pb">${I('right', 'ik', '送信')}</a><p>参加用パスワードは同好会Discord内の企画用チャンネルに記載がありますので、<br>そこからコピーを行い、上部の入力欄にペーストをお願いします！</p>`;
-  const go = () => { pw = $('pi').value; localStorage.setItem('pw', pw); route(); countUp(true); };
+  const go = () => { if (loginHook) { const h = loginHook; loginHook = null; h($('pi').value); return; } pw = $('pi').value; localStorage.setItem('pw', pw); route(); countUp(true); };
   $('pb').onclick = go;
   $('pi').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) go(); };
   $('pi').focus();
@@ -667,7 +780,7 @@ function login(msg) {
 
 // ===== トップページの「つまみ読み」 =====
 // サーバー（Code.gs の pick）が、時刻から「いまの枠」の1件を決めて返す。誰が開いても同じ。切り替わる時刻までは、このブラウザにも覚えておく
-const pkOn = !(PICK_ON === false || String(PICK_ON).trim().toLowerCase() === 'false');
+const pkOn = !(PICK_ON === false || String(PICK_ON).trim().toLowerCase() === 'false') && (!DEMO || demoBool(DEMO_PICK_ON, false));
 let pkMem = null, pkInfl = null;
 function pickFetch() {
   let h = pkMem;
@@ -690,7 +803,7 @@ const pkHtml = v => {
   const x = v.a;
   const lab = String(PICK_LABEL == null ? '' : PICK_LABEL).trim().replace(/\{min\}/g, v.min);
   return (lab ? `<p class="tl">${esc(lab)}</p>` : '') +
-    `<div class="bw"><div class="lc" ${x.d ? 'style="background:var(--w)"' : `style="background-image:linear-gradient(var(--pov),var(--pov)),url('${esc(x.img)}')"`}><div>${pic(x.img, 's')}</div><div class="lx"><div class="lr">${x.name ? '<div class="lb">こいつの名前<i class="co">：</i></div>' : '<div></div>'}<div class="lh"><span><i>${esc(x.nick)}</i>によるミリしら</span><span class="ld">${fmt(x.t)}</span></div></div>` +
+    `<div class="bw"><div class="lc" ${x.d ? 'style="background:var(--w)"' : `style="background-image:linear-gradient(var(--pov),var(--pov)),var(--mw),url('${esc(x.img)}')"`}><div>${pic(x.img, 's')}</div><div class="lx"><div class="lr">${x.name ? '<div class="lb">こいつの名前<i class="co">：</i></div>' : '<div></div>'}<div class="lh"><span><i>${esc(x.nick)}</i>によるミリしら</span><span class="ld">${fmt(x.t)}</span></div></div>` +
     (x.name ? `<div class="bn c1">${one(x.name)}</div>` : '') +
     (x.line ? `<div class="lb">こいつはきっとこんなやつ<i class="co">：</i></div><div class="bl c2">${one(x.line)}</div>` : '') +
     (x.desc ? `<div class="bd c2">${esc(x.desc)}</div>` : '') +
@@ -720,7 +833,7 @@ async function creator(n) {
   if (!c) return view('<div class="pad"><p>見つかりません。</p><a class="b" style="display:inline-block" href="#/">' + TRI + '一覧へ</a></div>', 1);
   const P = `<a class="b post" href="${FORM_ANSWER}" target="_blank" rel="noopener"><b class="pt">ミリしらを投稿する</b><small>（この方のキャラクターにミリしらを投稿する場合、フォームで「${esc(c.nick)}」を選ぶ）</small></a>`;
   const rc = repChar(c), img = rc.img ? rc.img.replace('sz=w600', 'sz=w1400') : '';
-  const bg = img ? `background-image:linear-gradient(var(--hov),var(--hov)),url('${esc(img)}')` : 'background:var(--hbg)';
+  const bg = img ? `background-image:linear-gradient(var(--hov),var(--hov)),var(--mw),url('${esc(img)}')` : 'background:var(--hbg)';
   const showCt = CARD_TITLE_ON === true || CARD_TITLE_ON === 'true'; // 「キャラクターn人目」のピンクの帯を出すか
   const showEmpty = SHOW_EMPTY_TEASER === true || SHOW_EMPTY_TEASER === 'true'; // ミリしらが無いキャラにも「つまみ読み」の文字と枠を出すか
   const rows = c.chars.map(x => {
@@ -769,7 +882,7 @@ async function latestPage() {
   const sortUi = no(LATEST_SORT_ON) ? '' : `<label class="sb"><span class="sv" id="lsv">${SORTS.find(s => s[0] === mode0)[1]}</span><select id="lsel" aria-label="並び順">${SORTS.map(s => `<option value="${s[0]}"${s[0] === mode0 ? ' selected' : ''}>${s[1]}</option>`).join('')}</select></label>`;
   const cntUi = no(LATEST_COUNT_ON) ? '' : `<div class="lcn"><span>ミリしら総数<i class="co">：</i><b>${L.length}</b>件</span>${nChar == null ? '' : `<span>キャラクター総数<i class="co">：</i><b>${nChar}</b>人</span>`}</div>`;
   const bar = cntUi ? `<div class="ls">${cntUi}</div>` : '';
-  const card = x => `<div class="bw"><div class="lc" ${x.d ? 'style="background:var(--w)"' : `style="background-image:linear-gradient(var(--pov),var(--pov)),url('${esc(x.img)}')"`}><div>${pic(x.img, 's')}</div><div class="lx"><div class="lr">${x.name ? '<div class="lb">こいつの名前<i class="co">：</i></div>' : '<div></div>'}<div class="lh"><span><i>${esc(x.nick)}</i>によるミリしら</span><span class="ld">${fmt(x.t)}</span></div></div>` +
+  const card = x => `<div class="bw"><div class="lc" ${x.d ? 'style="background:var(--w)"' : `style="background-image:linear-gradient(var(--pov),var(--pov)),var(--mw),url('${esc(x.img)}')"`}><div>${pic(x.img, 's')}</div><div class="lx"><div class="lr">${x.name ? '<div class="lb">こいつの名前<i class="co">：</i></div>' : '<div></div>'}<div class="lh"><span><i>${esc(x.nick)}</i>によるミリしら</span><span class="ld">${fmt(x.t)}</span></div></div>` +
     (x.name ? `<div class="bn c1">${one(x.name)}</div>` : '') +
     (x.line ? `<div class="lb">こいつはきっとこんなやつ<i class="co">：</i></div><div class="bl c2">${one(x.line)}</div>` : '') +
     (x.desc ? `<div class="bd c4">${esc(x.desc)}</div>` : '') +
@@ -869,7 +982,7 @@ async function page(n, k, came) {
     const fit = () => { const h = bkb.getBoundingClientRect().height; if (h) { ibt.style.width = h + 'px'; ibt.style.height = h + 'px'; } };
     fit(); new ResizeObserver(fit).observe(bkb);
   }
-  if (ch.img && !ch.d) mainEl.style.backgroundImage = `linear-gradient(var(--pov),var(--pov)),url('${ch.img.replace('sz=w600', 'sz=w1400')}')`;
+  if (ch.img && !ch.d) mainEl.style.backgroundImage = `linear-gradient(var(--pov),var(--pov)),var(--mw),url('${ch.img.replace('sz=w600', 'sz=w1400')}')`;
 
   // 正解は裏で先に読み込む（押すまでは見えない）
   const rv2 = $('rv2'), rb = $('rb'), ans = $('ans');
