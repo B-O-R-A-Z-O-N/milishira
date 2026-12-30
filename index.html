@@ -12,7 +12,7 @@
 :root{--p:#ff1a8b;--pt:#ff1a8b;--k:#202124;--kp:#202124;--w:#fff;--on:#fff;--g1:#d8daeb;--g2:#b7b9c7;--g3:#adadad;--g4:#c9cad1;--g5:#808080;--g6:#eef0fa;--bg:#ff1a8b;--wt:#fff;--lt:#202124;--hf:#fff;--hbg:#6b7a8a;--hov:rgba(0,0,0,.4);--pov:rgba(255,255,255,.8);--scn:#fff;--bz:#202124;--sh:#202124;--wts:none;--jp:"vdl-v7marugothic","VDL V7 Marugothic",sans-serif;--en:"address-sans-pro-condensed","Arial Narrow",sans-serif;
 --lg:"vdl-logojrblack",sans-serif;--dot:"ab-megadot9",sans-serif;--dt:"dottonoji",sans-serif;
 --c:repeating-conic-gradient(var(--p) 0 25%,var(--w) 0 50%) 0 0/.8rem .8rem}
-:root{--mw:linear-gradient(transparent,transparent);--mbm:normal;--ma:1}html.bm{--mw:linear-gradient(rgba(255,255,255,var(--ma)),rgba(255,255,255,var(--ma)));--mbm:color}html.bm #main{background-color:var(--w)}html.bm .hero{background-color:var(--hbg)}#wall{display:none;position:fixed;inset:0;z-index:-2;pointer-events:none;background-image:var(--bgi,none);background-size:var(--bgs,auto);image-rendering:pixelated}
+:root{--mw:linear-gradient(transparent,transparent);--mbm:normal;--ma:1;--hl:linear-gradient(var(--hov),var(--hov));--hb:normal}html.bm{--mw:linear-gradient(rgba(255,255,255,var(--ma)),rgba(255,255,255,var(--ma)));--mbm:color}html.bm #main{background-color:var(--w)}html.bm .hero{background-color:var(--hbg)}#wall{display:none;position:fixed;inset:0;z-index:-2;pointer-events:none;background-image:var(--bgi,none);background-size:var(--bgs,auto);image-rendering:pixelated}
 [data-wall] #wall{display:block}
 html{font-size:clamp(6px,calc(100vw/144),16px)}
 *{box-sizing:border-box}
@@ -85,7 +85,7 @@ h2{font-size:2.2rem;margin:0 0 1.5rem}
 .post{display:block;width:46rem;max-width:100%;padding:1.2rem 1.6rem;text-align:left}
 .pt{display:block;font:900 3.2rem/1.2 var(--lg)}.pt+small{display:block;font:1rem/1.5 var(--dot);white-space:normal}
 #main.full{padding:0}
-.hero{position:relative;height:25rem;background-size:cover;background-position:center;background-blend-mode:normal,var(--mbm),normal;color:var(--hf);text-align:center;padding-top:2.5rem}
+.hero{position:relative;height:25rem;background-size:cover;background-position:center;background-blend-mode:var(--hb),var(--mbm),normal;color:var(--hf);text-align:center;padding-top:2.5rem}
 .hk{font:900 6rem/1.1 var(--lg);margin:4rem 0 .6rem}
 .hero p{font:1.35rem/1.9 var(--dot);margin:0}
 .back{position:absolute;left:6.5rem;bottom:-2.2rem;font-size:1.2rem;padding:.7rem 2rem}
@@ -333,10 +333,26 @@ const strictPick = v => { const n = norm(v); if (!n) return null; if (/^[0-9]+$/
 const BMR = S0.BG_MONO_THEMES === undefined ? 'mono, mac, gb' : S0.BG_MONO_THEMES;
 const BM = new Set((Array.isArray(BMR) ? BMR : String(BMR == null || BMR === false ? '' : BMR).split(/[,、，;；\n]+/)).map(x => String(x).trim()).filter(Boolean).map(x => { const k = strictPick(x); if (!k) { try { console.warn('[BG_MONO_THEMES] 「' + x + '」というテーマは見つかりません'); } catch (e) {} } return k; }).filter(Boolean));
 const BMA = (() => { const v = S0.BG_MONO_AMOUNT, n = (v === undefined || v === null || String(v).trim() === '') ? 100 : Number(v); return isFinite(n) ? Math.min(100, Math.max(0, n)) / 100 : 1; })();
+// 創作者個別ページ上部のイラスト背景の色の重ね方（settings.js の HERO_TINT）。1行に1テーマ：「テーマ名 = 黒の不透明度(%), 覆い焼きカラーの色, 文字の色（省略できる）」
+const HTR = S0.HERO_TINT === undefined ? 'gb = 46, 1d3800\nmac = 32, 1b3747, 0a1119' : S0.HERO_TINT;
+const HT = {};
+(Array.isArray(HTR) ? HTR : String(HTR == null || HTR === false ? '' : HTR).split(/\r?\n/)).forEach(line => {
+  line = String(line).normalize('NFKC').trim(); if (!line) return;
+  const warn = m => { try { console.warn('[HERO_TINT] 「' + line + '」' + m); } catch (e) {} };
+  const q = line.search(/[=:]/); if (q < 0) return warn('は「テーマ名 = 黒の濃さ, 色」の形で書いてください');
+  const k = strictPick(line.slice(0, q).trim()); if (!k) return warn('のテーマが見つかりません');
+  const p = line.slice(q + 1).split(/[,、，]/).map(x => x.trim());
+  const a = parseFloat(p[0].replace('%', ''));
+  if (!isFinite(a) || a < 0 || a > 100) return warn('の黒の濃さは0〜100の数字で書いてください');
+  const hex = v => { v = String(v || '').trim().replace(/^#/, ''); return /^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v) ? '#' + v.toLowerCase() : ''; };
+  const c = hex(p[1]), f = hex(p[2]);
+  if (p[1] && !c && !/^(none|なし)$/i.test(p[1])) warn('の色は「1d3800」のように書いてください（色の平面なしで動かします）');
+  HT[k] = { a: a / 100, c, f };
+});
 let TOK = THEMES.classic, KEY = 'classic';
 const apply = key => {
   key = pick(key);
-  const t = THEMES[key]; TOK = t; KEY = key;
+  const t = THEMES[key], ht = HT[key]; TOK = ht && ht.f ? Object.assign({}, t, { hf: ht.f }) : t; KEY = key;
   const st = document.documentElement.style;
   VARS.forEach(v => st.setProperty('--' + v, t[v]));
   st.colorScheme = t.dark ? 'dark' : 'light';
@@ -356,6 +372,13 @@ const apply = key => {
   if (img !== 'none') document.documentElement.setAttribute('data-wall', ''); else document.documentElement.removeAttribute('data-wall');
   document.documentElement.dataset.theme = key;
   document.documentElement.classList.toggle('bm', BM.has(key)); st.setProperty('--ma', BMA);
+  if (ht) { // 創作者個別ページ上部：黒（通常）→ 覆い焼きカラーの色、の順に重ねる／文字の色の指定があれば差し替える
+    const L = [], B = [];
+    if (ht.c) { L.push('linear-gradient(' + ht.c + ',' + ht.c + ')'); B.push('color-dodge'); }
+    L.push('linear-gradient(rgba(0,0,0,' + ht.a + '),rgba(0,0,0,' + ht.a + '))'); B.push('normal');
+    st.setProperty('--hl', L.join(',')); st.setProperty('--hb', B.join(','));
+    if (ht.f) st.setProperty('--hf', ht.f);
+  } else { st.removeProperty('--hl'); st.removeProperty('--hb'); }
   return key;
 };
 // アイコン：name と色の名前（TOK のキー）から、その色のSVG画像（data URI）を作る
@@ -833,7 +856,7 @@ async function creator(n) {
   if (!c) return view('<div class="pad"><p>見つかりません。</p><a class="b" style="display:inline-block" href="#/">' + TRI + '一覧へ</a></div>', 1);
   const P = `<a class="b post" href="${FORM_ANSWER}" target="_blank" rel="noopener"><b class="pt">ミリしらを投稿する</b><small>（この方のキャラクターにミリしらを投稿する場合、フォームで「${esc(c.nick)}」を選ぶ）</small></a>`;
   const rc = repChar(c), img = rc.img ? rc.img.replace('sz=w600', 'sz=w1400') : '';
-  const bg = img ? `background-image:linear-gradient(var(--hov),var(--hov)),var(--mw),url('${esc(img)}')` : 'background:var(--hbg)';
+  const bg = img ? `background-image:var(--hl),var(--mw),url('${esc(img)}')` : 'background:var(--hbg)';
   const showCt = CARD_TITLE_ON === true || CARD_TITLE_ON === 'true'; // 「キャラクターn人目」のピンクの帯を出すか
   const showEmpty = SHOW_EMPTY_TEASER === true || SHOW_EMPTY_TEASER === 'true'; // ミリしらが無いキャラにも「つまみ読み」の文字と枠を出すか
   const rows = c.chars.map(x => {
