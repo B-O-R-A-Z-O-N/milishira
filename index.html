@@ -372,10 +372,19 @@ const apply = key => {
   if (img !== 'none') document.documentElement.setAttribute('data-wall', ''); else document.documentElement.removeAttribute('data-wall');
   document.documentElement.dataset.theme = key;
   document.documentElement.classList.toggle('bm', BM.has(key)); st.setProperty('--ma', BMA);
-  if (ht) { // 創作者個別ページ上部：黒（通常）→ 覆い焼きカラーの色、の順に重ねる／文字の色の指定があれば差し替える
-    const L = [], B = [];
-    if (ht.c) { L.push('linear-gradient(' + ht.c + ',' + ht.c + ')'); B.push('color-dodge'); }
-    L.push('linear-gradient(rgba(0,0,0,' + ht.a + '),rgba(0,0,0,' + ht.a + '))'); B.push('normal');
+  if (ht) { // 創作者個別ページ上部：色の重ね（Macのブラウザで覆い焼きカラーが計算どおりに出ない例があったため、同じ見た目になる乗算に換算して重ねる）／文字の色の指定があれば差し替える
+    const L = [], B = [], hx = n => ('0' + Math.round(n).toString(16)).slice(-2);
+    let mul = null;
+    if (ht.c) { // 覆い焼き結果 = 明るさ×(1-黒の濃さ)/(1-色) ＝ 灰色に一定の色を掛けたものと同じ → 乗算の色 K = (1-黒の濃さ)/(1-色)
+      const h = ht.c.length === 4 ? ht.c.replace(/[0-9a-f]/gi, m => m + m).replace('#', '') : ht.c.slice(1);
+      const K = [0, 2, 4].map(i => (1 - ht.a) / (1 - parseInt(h.substr(i, 2), 16) / 255));
+      if (K.every(k => isFinite(k) && k <= 1)) mul = '#' + K.map(k => hx(k * 255)).join('');
+    }
+    if (mul) { L.push('linear-gradient(' + mul + ',' + mul + ')'); B.push('multiply'); }
+    else { // 乗算で表せない色（色が濃すぎて白を超える）のときだけ、従来の「黒（通常）→ 覆い焼きカラー」
+      if (ht.c) { L.push('linear-gradient(' + ht.c + ',' + ht.c + ')'); B.push('color-dodge'); }
+      L.push('linear-gradient(rgba(0,0,0,' + ht.a + '),rgba(0,0,0,' + ht.a + '))'); B.push('normal');
+    }
     st.setProperty('--hl', L.join(',')); st.setProperty('--hb', B.join(','));
     if (ht.f) st.setProperty('--hf', ht.f);
   } else { st.removeProperty('--hl'); st.removeProperty('--hb'); }
