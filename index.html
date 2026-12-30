@@ -12,7 +12,7 @@
 :root{--p:#ff1a8b;--pt:#ff1a8b;--k:#202124;--kp:#202124;--w:#fff;--on:#fff;--g1:#d8daeb;--g2:#b7b9c7;--g3:#adadad;--g4:#c9cad1;--g5:#808080;--g6:#eef0fa;--bg:#ff1a8b;--wt:#fff;--lt:#202124;--hf:#fff;--hbg:#6b7a8a;--hov:rgba(0,0,0,.4);--pov:rgba(255,255,255,.8);--scn:#fff;--bz:#202124;--sh:#202124;--wts:none;--jp:"vdl-v7marugothic","VDL V7 Marugothic",sans-serif;--en:"address-sans-pro-condensed","Arial Narrow",sans-serif;
 --lg:"vdl-logojrblack",sans-serif;--dot:"ab-megadot9",sans-serif;--dt:"dottonoji",sans-serif;
 --c:repeating-conic-gradient(var(--p) 0 25%,var(--w) 0 50%) 0 0/.8rem .8rem}
-:root{--mw:linear-gradient(transparent,transparent);--mbm:normal;--ma:1;--hl:linear-gradient(var(--hov),var(--hov));--hb:normal;--hm:linear-gradient(transparent,transparent);--hmb:normal}html.bmh{--hm:linear-gradient(rgba(255,255,255,var(--ma)),rgba(255,255,255,var(--ma)));--hmb:color}html.bm{--mw:linear-gradient(rgba(255,255,255,var(--ma)),rgba(255,255,255,var(--ma)));--mbm:color}html.bm #main{background-color:var(--w)}html.bmh .hero{background-color:var(--hbg)}html.it .ib{background-image:var(--hl),var(--hm),var(--iu);background-blend-mode:var(--hb),var(--hmb),normal;background-size:cover;background-position:center}html.it .ib img{opacity:0}#wall{display:none;position:fixed;inset:0;z-index:-2;pointer-events:none;background-image:var(--bgi,none);background-size:var(--bgs,auto);image-rendering:pixelated}
+:root{--mw:linear-gradient(transparent,transparent);--mbm:normal;--ma:1;--hl:linear-gradient(var(--hov),var(--hov));--hb:normal;--hm:linear-gradient(transparent,transparent);--hmb:normal;--il:linear-gradient(transparent,transparent);--ilb:normal}html.bmh{--hm:linear-gradient(rgba(255,255,255,var(--ma)),rgba(255,255,255,var(--ma)));--hmb:color}html.bm{--mw:linear-gradient(rgba(255,255,255,var(--ma)),rgba(255,255,255,var(--ma)));--mbm:color}html.bm #main{background-color:var(--w)}html.bmh .hero{background-color:var(--hbg)}html.it .ib{background-image:var(--il),var(--hm),var(--iu);background-blend-mode:var(--ilb),var(--hmb),normal;background-size:cover;background-position:center}html.it .ib img{opacity:0}#wall{display:none;position:fixed;inset:0;z-index:-2;pointer-events:none;background-image:var(--bgi,none);background-size:var(--bgs,auto);image-rendering:pixelated}
 [data-wall] #wall{display:block}
 html{font-size:clamp(6px,calc(100vw/144),16px)}
 *{box-sizing:border-box}
@@ -255,6 +255,7 @@ html.noanim .pgb{display:none}
 @media(max-width:720px){
 html{font-size:calc(100vw/54)}
 html.nofb #frame{bottom:-3.5rem}
+html.nobar #bar{display:none}html.nobar #win{margin-top:1.5rem}
 body{font-size:1.7rem}
 #bar{font-size:2.6rem;height:5rem;padding-left:2rem}#win{width:calc(100vw - 3rem);margin:7.5rem auto 0}#cnt{height:5rem;padding-bottom:0}
 #sig,#maze,#sw{display:none}#url{font-size:1.9rem}#tabs{height:4rem;font-size:1.6rem;overflow-x:auto;white-space:nowrap}.tab img{width:2.4rem}
@@ -353,7 +354,7 @@ const HT = {};
   HT[k] = { a: a / 100, c, f };
 });
 // 作者アイコンボタンに創作者ページ上部と同じ色の処理をするテーマ（settings.js の ICON_TINT_THEMES。書き方は BG_MONO_THEMES と同じ。''なら無し）
-const ITR = S0.ICON_TINT_THEMES === undefined ? 'gb' : S0.ICON_TINT_THEMES;
+const ITR = S0.ICON_TINT_THEMES === undefined ? 'gb, mono' : S0.ICON_TINT_THEMES;
 const IT = new Set((Array.isArray(ITR) ? ITR : String(ITR == null || ITR === false ? '' : ITR).split(/[,、，;；\n]+/)).map(x => String(x).trim()).filter(Boolean).map(x => { const k = strictPick(x); if (!k) { try { console.warn('[ICON_TINT_THEMES] 「' + x + '」というテーマは見つかりません'); } catch (e) {} } return k; }).filter(Boolean));
 let TOK = THEMES.classic, KEY = 'classic';
 const apply = key => {
@@ -393,9 +394,9 @@ const apply = key => {
       if (ht.c) { L.push('linear-gradient(' + ht.c + ',' + ht.c + ')'); B.push('color-dodge'); }
       L.push('linear-gradient(rgba(0,0,0,' + ht.a + '),rgba(0,0,0,' + ht.a + '))'); B.push('normal');
     }
-    st.setProperty('--hl', L.join(',')); st.setProperty('--hb', B.join(','));
+    st.setProperty('--hl', L.join(',')); st.setProperty('--hb', B.join(',')); st.setProperty('--il', L.join(',')); st.setProperty('--ilb', B.join(','));
     if (ht.f) st.setProperty('--hf', ht.f);
-  } else { st.removeProperty('--hl'); st.removeProperty('--hb'); }
+  } else { st.removeProperty('--hl'); st.removeProperty('--hb'); st.removeProperty('--il'); st.removeProperty('--ilb'); }
   return key;
 };
 // アイコン：name と色の名前（TOK のキー）から、その色のSVG画像（data URI）を作る
@@ -496,6 +497,7 @@ const DEFAULTS = {
   SETTINGS_BTN_ON: true,
   TOP_POST_BTN_ON: true,
   HIDE_FRAME_BOTTOM_SP: true,
+  HIDE_TOP_BAR_SP: true,
   TITLE_TOP: 'Top page',
   TITLE_CREATOR: 'Sousakusya {n} page',
   TITLE_CHARACTER: 'Character {n}-{k}',
@@ -541,8 +543,9 @@ const SET = Object.assign({}, DEFAULTS, window.SETTINGS || {});
 { const DS = window.DEMO_SETTINGS || {}; Object.keys(DS).forEach(k => { if (/^DEMO_/.test(k) && DS[k] !== undefined) SET[k] = DS[k]; }); }
 // 'right ' のような、末尾の空白・全角文字・大文字が混ざった書き間違いでも、読み取れるようにそろえる（選択式の項目だけ）
 ['ICON_BTN', 'COUNTER_KIND', 'LOADING_ALIGN', 'EMPTY_BTN_POS', 'LIST_BTN_SIDE'].forEach(k => { if (typeof SET[k] === 'string') SET[k] = SET[k].normalize('NFKC').trim().toLowerCase(); });
-const { API, FORM_ANSWER, FORM_JOIN, MAX_CHARS, EXTRA_ROWS, SOUND_ON, SOUND_VOL, SCAN_ON, SCAN_THICK, SCAN_GAP, SCAN_SPEED, SCAN_OPACITY, SCAN_PULSE, SCAN_MOBILE, SCAN_FRONT, HERO_SCAN_ON, HERO_SCAN_OPACITY, CREATOR_ARROWS, ICON_BTN, COUNTER_ON, COUNTER_KIND, COUNTER_TEXT, NAME_BREAK_AFTER, NAME_BREAK_BEFORE, SCROLL_THUMB, WIN_MARGIN, CARD_TITLE_ON, CARD_TITLE_SIZE, CARD_TITLE_TOP, CARD_TITLE_BOTTOM, CARD_TITLE_LEFT, CREATOR_GAP, LOADING_ALIGN, SHOW_EMPTY_TEASER, EMPTY_BTN_POS, HIDE_LIST_BTN, LIST_BTN_SIDE, NAV_BTN_ON, NAV_HIDE_FROM_LATEST, SETTINGS_BTN_ON, TOP_POST_BTN_ON, THEME, WALL_PIXEL, DESC, HIDE_FRAME_BOTTOM_SP, TITLE_TOP, TITLE_CREATOR, TITLE_CHARACTER, TITLE_LATEST, TITLE_IMAGE, PICK_ON, PICK_LABEL, LATEST_SORT_ON, LATEST_COUNT_ON, LATEST_SORT_DEFAULT, RANDOM_TAB_ON, RANDOM_TAB_RIGHT, DEMO_MODE, DEMO_CREATORS, DEMO_CHARS_MAX, DEMO_ANSWERS, DEMO_DELAY, DEMO_COUNTER, DEMO_SEED, DEMO_NAME_ID, DEMO_CREDIT_PERCENT, DEMO_PICK_ON, DEMO_REAL, DEMO_REAL_NICK, DEMO_REAL_ICON, DEMO_REAL_OVERVIEW, DEMO_REAL_CREDIT, DEMO_CREATOR_NICKS, DEMO_CHAR_NAMES, DEMO_CHAR_LINES, DEMO_CHAR_DESCS, DEMO_CREDITS, DEMO_ANSWER_NICKS, DEMO_ANSWER_NAMES, DEMO_ANSWER_LINES, DEMO_ANSWER_DESCS } = SET;
+const { API, FORM_ANSWER, FORM_JOIN, MAX_CHARS, EXTRA_ROWS, SOUND_ON, SOUND_VOL, SCAN_ON, SCAN_THICK, SCAN_GAP, SCAN_SPEED, SCAN_OPACITY, SCAN_PULSE, SCAN_MOBILE, SCAN_FRONT, HERO_SCAN_ON, HERO_SCAN_OPACITY, CREATOR_ARROWS, ICON_BTN, COUNTER_ON, COUNTER_KIND, COUNTER_TEXT, NAME_BREAK_AFTER, NAME_BREAK_BEFORE, SCROLL_THUMB, WIN_MARGIN, CARD_TITLE_ON, CARD_TITLE_SIZE, CARD_TITLE_TOP, CARD_TITLE_BOTTOM, CARD_TITLE_LEFT, CREATOR_GAP, LOADING_ALIGN, SHOW_EMPTY_TEASER, EMPTY_BTN_POS, HIDE_LIST_BTN, LIST_BTN_SIDE, NAV_BTN_ON, NAV_HIDE_FROM_LATEST, SETTINGS_BTN_ON, TOP_POST_BTN_ON, THEME, WALL_PIXEL, DESC, HIDE_FRAME_BOTTOM_SP, HIDE_TOP_BAR_SP, TITLE_TOP, TITLE_CREATOR, TITLE_CHARACTER, TITLE_LATEST, TITLE_IMAGE, PICK_ON, PICK_LABEL, LATEST_SORT_ON, LATEST_COUNT_ON, LATEST_SORT_DEFAULT, RANDOM_TAB_ON, RANDOM_TAB_RIGHT, DEMO_MODE, DEMO_CREATORS, DEMO_CHARS_MAX, DEMO_ANSWERS, DEMO_DELAY, DEMO_COUNTER, DEMO_SEED, DEMO_NAME_ID, DEMO_CREDIT_PERCENT, DEMO_PICK_ON, DEMO_REAL, DEMO_REAL_NICK, DEMO_REAL_ICON, DEMO_REAL_OVERVIEW, DEMO_REAL_CREDIT, DEMO_CREATOR_NICKS, DEMO_CHAR_NAMES, DEMO_CHAR_LINES, DEMO_CHAR_DESCS, DEMO_CREDITS, DEMO_ANSWER_NICKS, DEMO_ANSWER_NAMES, DEMO_ANSWER_LINES, DEMO_ANSWER_DESCS } = SET;
 if (!(HIDE_FRAME_BOTTOM_SP === false || String(HIDE_FRAME_BOTTOM_SP).trim().toLowerCase() === 'false')) document.documentElement.classList.add('nofb');
+if (!(HIDE_TOP_BAR_SP === false || String(HIDE_TOP_BAR_SP).trim().toLowerCase() === 'false')) document.documentElement.classList.add('nobar');
 
 const { I, applyIcons } = window.__TH;
 const $ = id => document.getElementById(id);
